@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.1 - 2021-09-15(11:43:07 +0000)
+
+### Fixes
+
+- Add libamxo as an open source test dependency
+
+### Other
+
+- Opensource component
+
 ## Release v0.2.0 - 2021-09-14(09:36:48 +0000)
 
 ### New

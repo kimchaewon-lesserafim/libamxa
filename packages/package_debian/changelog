@@ -1,3 +1,10 @@
+libamxa (0.2.1) unstable; urgency=medium
+
+  * Add libamxo as an open source test dependency
+  * Opensource component
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 15 Sep 2021 11:43:07 +0000
+
 libamxa (0.2.0) unstable; urgency=medium
 
   * Add function to check if get message is allowed
