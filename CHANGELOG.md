@@ -1,0 +1,44 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+
+## Release v0.2.0 - 2021-09-14(09:36:48 +0000)
+
+### New
+
+- Add function to check if get message is allowed
+
+## Release v0.1.1 - 2021-09-10(13:02:24 +0000)
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
+## Release 0.1.0 - 2021-08-23(06:35:24 +0000)
+
+### New
+
+- It must be possible to determine whether it is allowed to make a subscription
+- It must be possible to determine whether it is allowed to invoke a data model RPC
+- It must be possible to determine if a set operation is allowed
+- It must be possible to determine whether an add or delete operation is allowed
+- Update documentation to explain access inheritance
+- It must be possible to check if search paths are allowed
+- It must be possible to filter get messages based on ACL filters
+- Add ACL files merger and validator
+
+### Changes
+
+- Improve the description of distributed ACL verification
+
+### Fixes
+
+- Memory leak in amxa_parse_files [fix]
+- Search path resolution is not done correctly for parameter paths
+

@@ -1,0 +1,14 @@
+%populate {
+    object DHCPv4.Client {
+        instance add (0, "cpe-client-1") {
+            parameter Enable = true;
+        }
+        instance add (0, "cpe-client-2") {
+            parameter Enable = false;
+        }
+        instance add (0, "cpe-client-3");
+    }
+    object DHCPv4.Server.Pool {
+        instance add (0, "cpe-LAN");
+    }
+}

@@ -1,0 +1,23 @@
+%populate {
+    object DHCPv4.Client {
+        instance add (0, "cpe-client-1");
+        instance add (0, "cpe-client-2");
+        instance add (0, "cpe-client-3");
+    }
+    object DHCPv4.Server.Pool {
+        instance add (0, "cpe-LAN") {
+            object Client {
+                instance add (0, "cpe-client-1") {
+                    object IPv4Address {
+                        instance add (0, "cpe-ip-1") {
+                            parameter IPAddress = "123.456.789.0";
+                        }
+                        instance add (0, "cpe-ip-2") {
+                            parameter IPAddress = "0.0.0.0";
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

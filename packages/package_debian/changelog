@@ -1,0 +1,34 @@
+libamxa (0.2.0) unstable; urgency=medium
+
+  * Add function to check if get message is allowed
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 14 Sep 2021 09:36:48 +0000
+
+libamxa (0.1.1) unstable; urgency=medium
+
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Johan JACOBS <johan.jacobs_ext@softathome.com>  Fri, 10 Sep 2021 13:02:24 +0000
+
+libamxa (0.1.0) unstable; urgency=medium
+
+  * It must be possible to determine whether it is allowed to make a subscription
+  * It must be possible to determine whether it is allowed to invoke a data model RPC
+  * It must be possible to determine if a set operation is allowed
+  * It must be possible to determine whether an add or delete operation is allowed
+  * Update documentation to explain access inheritance
+  * It must be possible to check if search paths are allowed
+  * It must be possible to filter get messages based on ACL filters
+  * Add ACL files merger and validator
+  * Improve the description of distributed ACL verification
+  * Memory leak in amxa_parse_files [fix]
+  * Search path resolution is not done correctly for parameter paths
+
+ -- Johan Jacobs <johan.jacobs_ext@softathome.com>  Mon, 23 Aug 2021 06:35:20 +0000
+
+libamxa (0.0.0) unstable; urgency=medium
+
+  * Initial version, not feature complete
+
+ -- Johan Jacobs <johan.jacobs_ext@softathome.com>  Fri, 02 Jul 2021 09:15:20 +0000
+

@@ -1,0 +1,7 @@
+**/output/*
+**/run_test
+**/*_merged.json
+**/vgcore*
+core
+libamxa-*.*
+libamxa_*.*
