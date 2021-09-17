@@ -245,7 +245,7 @@ permissions are granted.
 
 It is possible to add ACL files in the component repository. This gives the implementor of the
 component the ability to define which roles are allowed to access its data model. During
-installation, they can then be installed in a designated directory such as `/etc/amx/acl`. The
+installation, they can then be installed in a designated directory such as `/etc/acl`. The
 permissions of this directory should be limited at runtime. Only a process with sufficient system
 access rights is able to add or remove ACL files from this directory. This is needed to ensure
 untrusted processes can't override the ACL files.
