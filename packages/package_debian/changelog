@@ -1,3 +1,10 @@
+libamxa (0.2.2) unstable; urgency=medium
+
+  * [ACL] [BAF] Configure default ACL directory variable in baf templates
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 23 Sep 2021 10:18:20 +0000
+
 libamxa (0.2.1) unstable; urgency=medium
 
   * Add libamxo as an open source test dependency

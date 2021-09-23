@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.2 - 2021-09-23(10:18:20 +0000)
+
+### Changes
+
+- [ACL] [BAF] Configure default ACL directory variable in baf templates
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v0.2.1 - 2021-09-15(11:43:07 +0000)
 
 ### Fixes
