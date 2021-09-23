@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.3 - 2021-09-23(13:45:13 +0000)
+
+### Fixes
+
+- [ACL] Make sure ACL verification works for Device path
+
 ## Release v0.2.2 - 2021-09-23(10:18:20 +0000)
 
 ### Changes
