@@ -74,6 +74,7 @@ void test_current_level_all_permissions(void** state);
 void test_current_level_no_permissions(void** state);
 void test_parent_and_child_acls(void** state);
 void test_missing_parent_rule_no_permissions(void** state);
+void test_access_allowed_if_acl_contains_device_prefix(void** state);
 
 void test_is_search_path_allowed(void** state);
 void test_is_search_path_allowed_when_instances_exist(void** state);

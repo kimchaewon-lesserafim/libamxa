@@ -20,4 +20,12 @@
             }
         }
     }
+    object Device.DHCPv6.Client {
+        instance add (0, "cpe-client-1") {
+            parameter Enable = False;
+        }
+        instance add (0, "cpe-client-2") {
+            parameter Enable = True;
+        }
+    }
 }

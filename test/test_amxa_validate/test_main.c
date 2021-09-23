@@ -77,6 +77,7 @@ int main(void) {
         cmocka_unit_test(test_current_level_no_permissions),
         cmocka_unit_test(test_parent_and_child_acls),
         cmocka_unit_test(test_missing_parent_rule_no_permissions),
+        cmocka_unit_test(test_access_allowed_if_acl_contains_device_prefix),
         cmocka_unit_test(test_is_search_path_allowed),
         cmocka_unit_test(test_is_search_path_allowed_when_instances_exist),
         cmocka_unit_test(test_is_search_path_with_param_allowed),

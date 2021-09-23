@@ -70,5 +70,6 @@ void test_resolve_search_paths_5(void** state);
 void test_resolve_search_paths_9(void** state);
 void test_search_path_override_some(void** state);
 void test_search_path_resolves_to_empty_list(void** state);
+void test_search_path_resolution_with_device_prefix(void** state);
 
 #endif // __TEST_AMXA_RESOLVE_H__

@@ -124,6 +124,20 @@ static amxc_var_t* var_no_permissions(void) {
     return var;
 }
 
+static amxc_var_t* var_with_device_prefix(void) {
+    amxc_var_t* var = NULL;
+    amxc_var_t* device = NULL;
+    amxc_var_t* dhcpv4 = NULL;
+
+    amxc_var_new(&var);
+    amxc_var_set_type(var, AMXC_VAR_ID_HTABLE);
+    device = amxc_var_add_key(amxc_htable_t, var, "Device", NULL);
+    dhcpv4 = amxc_var_add_key(amxc_htable_t, device, "DHCPv4", NULL);
+    amxc_var_add_key(cstring_t, dhcpv4, "\%ACL", "0xFFF");
+
+    return var;
+}
+
 int test_amxa_validate_setup(UNUSED void** state) {
     amxd_object_t* root_obj = NULL;
     int retval = 0;
@@ -336,6 +350,19 @@ void test_missing_parent_rule_no_permissions(UNUSED void** state) {
     returned_filter = amxc_llist_it_get_data(amxc_llist_get_first(&filters), amxc_string_t, it);
     assert_non_null(returned_filter);
     assert_string_equal(amxc_string_get(returned_filter, 0), "DHCPv4.Server.");
+
+    amxc_llist_clean(&filters, amxc_string_list_it_free);
+    amxc_var_delete(&access_rights);
+}
+
+void test_access_allowed_if_acl_contains_device_prefix(UNUSED void** state) {
+    amxc_var_t* access_rights = var_with_device_prefix();
+    const char* requested_path = "Device.DHCPv4.";
+    amxc_llist_t filters;
+
+    amxc_llist_init(&filters);
+    assert_int_equal(amxa_get_filters(access_rights, AMXA_PERMIT_ALL, &filters, requested_path), 0);
+    assert_int_equal(amxc_llist_size(&filters), 0);
 
     amxc_llist_clean(&filters, amxc_string_list_it_free);
     amxc_var_delete(&access_rights);

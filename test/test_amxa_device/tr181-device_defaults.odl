@@ -1,0 +1,6 @@
+%populate {
+    object Device.InterfaceStack {
+        instance add (0, "cpe-stack-1");
+        instance add (0, "cpe-stack-2");
+    }
+}

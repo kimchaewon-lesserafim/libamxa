@@ -1,0 +1,9 @@
+%define {
+    object Device {
+        object DHCPv6 {
+            object Client[] {
+                bool Enable = False;
+            }
+        }
+    }
+}

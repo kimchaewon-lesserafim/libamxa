@@ -89,6 +89,7 @@ static amxd_dm_t dm;
 static amxb_bus_ctx_t* bus_ctx = NULL;
 static amxo_parser_t parser;
 static const char* odl_root = "../reference-dm/dhcpv4_root.odl";
+static const char* odl_device_root = "../reference-dm/device_dhcpv6.odl";
 static const char* odl_defaults = "dhcpv4_defaults.odl";
 
 static void handle_events(void) {
@@ -115,6 +116,8 @@ int test_amxa_resolve_setup(UNUSED void** state) {
     assert_non_null(root_obj);
 
     retval = amxo_parser_parse_file(&parser, odl_root, root_obj);
+    assert_int_equal(retval, 0);
+    retval = amxo_parser_parse_file(&parser, odl_device_root, root_obj);
     assert_int_equal(retval, 0);
     retval = amxo_parser_parse_file(&parser, odl_defaults, root_obj);
     assert_int_equal(retval, 0);
@@ -336,6 +339,37 @@ void test_search_path_resolves_to_empty_list(UNUSED void** state) {
     assert_int_equal(amxa_resolve_search_paths(bus_ctx, acls, root_path), 0);
     amxc_var_dump(acls, STDOUT_FILENO);
     assert_null(GET_ARG(acls, "DHCPv4"));
+
+    amxc_var_delete(&acls);
+}
+
+void test_search_path_resolution_with_device_prefix(UNUSED void** state) {
+    amxc_var_t* acls = NULL;
+    amxc_var_t* device = NULL;
+    amxc_var_t* dhcpv6 = NULL;
+    amxc_var_t* client = NULL;
+    amxc_var_t* search_path = NULL;
+    const char* root_path = "Device.DHCPv6";
+    uint32_t permissions = 0;
+    uint32_t order = 0;
+
+    amxc_var_new(&acls);
+    amxc_var_set_type(acls, AMXC_VAR_ID_HTABLE);
+    device = amxc_var_add_key(amxc_htable_t, acls, "Device", NULL);
+    dhcpv6 = amxc_var_add_key(amxc_htable_t, device, "DHCPv6", NULL);
+    client = amxc_var_add_key(amxc_htable_t, dhcpv6, "Client", NULL);
+    search_path = amxc_var_add_key(amxc_htable_t, client, "[Enable==True]", NULL);
+    amxc_var_add_key(cstring_t, search_path, "\%ACL", "0xFFF");
+    amxc_var_add_key(uint32_t, search_path, "\%Order", 1);
+
+    assert_int_equal(amxa_resolve_search_paths(bus_ctx, acls, root_path), 0);
+    amxc_var_dump(acls, STDOUT_FILENO);
+
+    permissions = GETP_UINT32(acls, "Device.DHCPv6.Client.2.\%ACL");
+    assert_int_equal(permissions, AMXA_PERMIT_ALL);
+
+    order = GETP_UINT32(acls, "Device.DHCPv6.Client.2.\%Order");
+    assert_int_equal(order, 1);
 
     amxc_var_delete(&acls);
 }

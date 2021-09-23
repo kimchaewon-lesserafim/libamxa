@@ -320,7 +320,7 @@ int amxa_resolve_search_paths(amxb_bus_ctx_t* ctx, amxc_var_t* acl_rules, const 
     when_true(amxc_var_type_of(acl_rules) != AMXC_VAR_ID_HTABLE, exit);
     when_null(root_path, exit);
 
-    root_branch = GET_ARG(acl_rules, root_path);
+    root_branch = GETP_ARG(acl_rules, root_path);
     when_null(root_branch, exit);
 
     loop_and_resolve(ctx, acl_rules, root_branch, root_path);

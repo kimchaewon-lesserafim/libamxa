@@ -73,6 +73,7 @@ int main(void) {
         cmocka_unit_test(test_resolve_search_paths_9),
         cmocka_unit_test(test_search_path_override_some),
         cmocka_unit_test(test_search_path_resolves_to_empty_list),
+        cmocka_unit_test(test_search_path_resolution_with_device_prefix),
     };
     return cmocka_run_group_tests(tests, test_amxa_resolve_setup, test_amxa_resolve_teardown);
 }
