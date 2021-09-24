@@ -239,7 +239,7 @@ static int amxa_get_filters_impl(amxc_var_t* acl_rules,
         }
         // There could be further restrictions on lower levels, but there is no need to check if
         // you have no access for current or parent level
-        if((amxc_llist_size(filters) == 0) && (child_depth > 0)) {
+        if((amxc_llist_is_empty(filters)) && (child_depth > 0)) {
             amxa_get_filters_from_child(requested_var, bitmask, filters, requested_path, child_depth);
         }
         retval = 0;
@@ -272,7 +272,7 @@ static bool amxa_validate_add_del(amxb_bus_ctx_t* ctx,
     retval = amxa_get_filters_impl(acl_rules, bitmask, &filters, requested_path, 0);
     when_failed(retval, exit);
 
-    if(amxc_llist_size(&filters) == 0) {
+    if(amxc_llist_is_empty(&filters)) {
         allowed = true;
     }
 
@@ -310,7 +310,7 @@ static bool amxa_validate_set_oper(amxb_bus_ctx_t* ctx,
                                    amxc_string_get(&full_path, 0), 0);
     when_failed(retval, exit);
 
-    if(amxc_llist_size(&filters) == 0) {
+    if(amxc_llist_is_empty(&filters)) {
         allowed = true;
     }
 
@@ -440,7 +440,7 @@ bool amxa_is_search_path_allowed(amxb_bus_ctx_t* ctx,
         when_failed(retval, exit);
     }
 
-    if(amxc_llist_size(&filters) == 0) {
+    if(amxc_llist_is_empty(&filters)) {
         allowed = true;
     }
 
@@ -476,7 +476,7 @@ int amxa_filter_get_resp(amxc_var_t* get_resp, amxc_llist_t* filters) {
     when_null(filters, exit);
     when_true(amxc_var_type_of(get_resp) != AMXC_VAR_ID_LIST, exit);
 
-    if(amxc_llist_size(filters) < 1) {
+    if(amxc_llist_is_empty(filters)) {
         retval = 0;
         goto exit;
     }
@@ -508,7 +508,7 @@ bool amxa_is_get_allowed(amxc_llist_t* filters, const char* requested_path) {
     when_null(filters, exit);
     when_str_empty(requested_path, exit);
 
-    if(amxc_llist_size(filters) < 1) {
+    if(amxc_llist_is_empty(filters)) {
         allowed = true;
         goto exit;
     }
@@ -564,7 +564,7 @@ bool amxa_is_subs_allowed(amxc_var_t* acl_rules, const char* path, int flag) {
     retval = amxa_get_filters_impl(acl_rules, flag, &filters, path, 0);
     when_failed(retval, exit);
 
-    if(amxc_llist_size(&filters) == 0) {
+    if(amxc_llist_is_empty(&filters)) {
         allowed = true;
     }
 
@@ -596,7 +596,7 @@ int amxa_filter_notif(amxc_var_t* notif_data, amxc_var_t* acl_rules) {
     retval = amxa_get_filters_impl(acl_rules, bitmask, &filters, path, 1);
     when_failed(retval, exit);
 
-    when_true(amxc_llist_size(&filters) == 0, exit);
+    when_true(amxc_llist_is_empty(&filters), exit);
 
     if(bitmask == AMXA_PERMIT_SUBS_VAL_CHANGE) {
         amxa_notif_filter_params(notif_data, &filters, path);

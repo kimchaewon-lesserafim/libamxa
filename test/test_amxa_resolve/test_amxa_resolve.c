@@ -67,6 +67,7 @@
 #include <amxc/amxc.h>
 #include <amxp/amxp.h>
 #include <amxd/amxd_dm.h>
+#include <amxd/amxd_path.h>
 #include <amxd/amxd_object.h>
 #include <amxb/amxb.h>
 #include <amxo/amxo.h>
@@ -150,7 +151,11 @@ void test_resolve_search_paths_invalid(UNUSED void** state) {
     assert_int_equal(amxa_resolve_search_paths(bus_ctx, &acls, NULL), -1);
     amxc_var_set_type(&acls, AMXC_VAR_ID_HTABLE);
     assert_int_equal(amxa_resolve_search_paths(bus_ctx, &acls, NULL), -1);
-    assert_int_equal(amxa_resolve_search_paths(bus_ctx, &acls, "foo"), -1);
+    assert_int_equal(amxa_resolve_search_paths(bus_ctx, &acls, ""), -1);
+
+    // If the provided path cannot be found in the ACLs, there won't be anything that needs to be
+    // resolved for this path, so the function can return 0
+    assert_int_equal(amxa_resolve_search_paths(bus_ctx, &acls, "Greeter.History."), 0);
 
     amxc_var_clean(&acls);
 }

@@ -125,7 +125,7 @@ static void add_or_update_resolved_path(amxc_var_t* root,
     // If path ends in dot, this dot must be removed before GETP_ARG
     char* path = path_remove_dot(resolved_path);
 
-    existing = GETP_ARG(root, path);
+    existing = amxc_var_get_path(root, path, AMXC_VAR_FLAG_DEFAULT | AMXC_VAR_FLAG_NO_INDEX);
     if(existing != NULL) {
         amxc_var_t* existing_order = GET_ARG(existing, "\%Order");
         if(order > amxc_var_dyncast(uint32_t, existing_order)) {
@@ -311,20 +311,21 @@ static void loop_and_resolve(amxb_bus_ctx_t* ctx,
     amxd_path_clean(&current_path);
 }
 
-int amxa_resolve_search_paths(amxb_bus_ctx_t* ctx, amxc_var_t* acl_rules, const char* root_path) {
+int amxa_resolve_search_paths(amxb_bus_ctx_t* ctx, amxc_var_t* acl_rules, const char* fixed_part) {
     int retval = -1;
     amxc_var_t* root_branch = NULL;
 
     when_null(ctx, exit);
     when_null(acl_rules, exit);
     when_true(amxc_var_type_of(acl_rules) != AMXC_VAR_ID_HTABLE, exit);
-    when_null(root_path, exit);
+    when_str_empty(fixed_part, exit);
+    retval = 0;
 
-    root_branch = GETP_ARG(acl_rules, root_path);
+    root_branch = GETP_ARG(acl_rules, fixed_part);
     when_null(root_branch, exit);
 
-    loop_and_resolve(ctx, acl_rules, root_branch, root_path);
-    remove_search_paths(root_branch, root_path);
+    loop_and_resolve(ctx, acl_rules, root_branch, fixed_part);
+    remove_search_paths(root_branch, fixed_part);
 
     retval = 0;
 exit:

@@ -83,21 +83,27 @@ extern "C"
 /**
    @ingroup amxa_resolver
    @brief
-   Resolves the search paths present in the merged ACL rules, starting from a given root path.
+   Resolves the search paths present in the merged ACL rules, starting from a given path.
 
    A set of (merged) ACL rules can contain search paths. These search paths need to be resolved to
    ensure the ACL rules are applied to the current data model state. This function will resolve the
-   search paths present in the ACL rules starting from a root path. Any search path that exists in
-   the ACL rules, but does not fall under the provide root path will not be resolved.
+   search paths present in the ACL rules starting from a fixed path. Any search path that exists in
+   the ACL rules, but does not fall under the provided path will not be resolved.
+
+   @note
+   The provided fixed_path should be the longest fixed path that corresponds to the request. This is
+   needed to make the function as efficient as possible. There is no point in resolving search paths
+   in a higher part of the data model tree, because they are irrelevant for the current request.
+   As the name suggests, the fixed_path must never be a search path.
 
    @param ctx bus context used to resolve the search paths
    @param acl_rules variant containing the merged acl rules
-   @param root_path starting point for resolving ACL rules under this path
+   @param fixed_path longest fixed path that corresponds to the request
 
    @return
    0 in case of success, -1 in case of error
  */
-int amxa_resolve_search_paths(amxb_bus_ctx_t* ctx, amxc_var_t* acl_rules, const char* root_path);
+int amxa_resolve_search_paths(amxb_bus_ctx_t* ctx, amxc_var_t* acl_rules, const char* fixed_path);
 
 #ifdef __cplusplus
 }
