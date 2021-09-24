@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.4 - 2021-09-24(17:35:04 +0000)
+
+### Changes
+
+- Resolving search paths is not needed if fixed part does not exist in acls
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v0.2.3 - 2021-09-23(13:45:13 +0000)
 
 ### Fixes
