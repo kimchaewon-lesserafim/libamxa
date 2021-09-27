@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.5 - 2021-09-27(11:44:10 +0000)
+
+### Fixes
+
+- It is possible to bypass acl verification in object tree
+
 ## Release v0.2.4 - 2021-09-24(17:35:04 +0000)
 
 ### Changes
