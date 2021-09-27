@@ -2,7 +2,7 @@ PKG_CONFIG_LIBDIR := /usr/lib/pkgconfig:/lib/pkgconfig:/usr/lib/x86_64-linux-gnu
 MACHINE = $(shell $(CC) -dumpmachine)
 SUBDIRS := test_amxa_merge test_amxa_resolve test_amxa_validate test_amxa_get \
            test_amxa_add test_amxa_del test_amxa_set test_amxa_operate test_amxa_subscription \
-		   test_amxa_device
+		   test_amxa_device test_amxa_issue_18
 OBJDIR = ../output/$(MACHINE)/coverage
 COVERREPORT = report
 

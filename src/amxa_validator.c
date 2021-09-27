@@ -77,6 +77,12 @@ typedef struct _event_mapper {
     int bit;
 } event_mapper_t;
 
+static int amxa_get_filters_impl(amxc_var_t* acl_rules,
+                                 uint32_t bitmask,
+                                 amxc_llist_t* filters,
+                                 const char* requested_path,
+                                 int child_depth);
+
 static void path_remove_last(amxd_path_t* path) {
     const char* param = amxd_path_get_param(path);
 
@@ -114,19 +120,18 @@ static int amxa_get_filters_from_parent(amxc_var_t* acl_rules,
     int retval = 0;
     amxd_path_t path;
     amxd_path_init(&path, requested_path);
-    const char* acl_tag = "\%ACL";
 
     path_remove_last(&path);
     if(amxd_path_is_valid(&path) && (*amxd_path_get(&path, AMXD_OBJECT_TERMINATE) != 0)) {
         const char* parent_path = amxd_path_get(&path, AMXD_OBJECT_TERMINATE);
         amxc_var_t* acls = NULL;
 
-        acls = amxc_var_get_pathf(acl_rules, AMXC_VAR_FLAG_DEFAULT, "%s%s", parent_path, acl_tag);
+        acls = amxc_var_get_path(acl_rules, parent_path, AMXC_VAR_FLAG_DEFAULT | AMXC_VAR_FLAG_NO_INDEX);
 
         if(acls == NULL) {
             retval = amxa_get_filters_from_parent(acl_rules, bitmask, filters, parent_path);
         } else {
-            update_filters(acls, bitmask, filters, parent_path);
+            retval = amxa_get_filters_impl(acl_rules, bitmask, filters, parent_path, UINT32_MAX);
         }
     } else {
         retval = -1;
@@ -212,7 +217,9 @@ static int amxa_get_filters_impl(amxc_var_t* acl_rules,
                                  int child_depth) {
     int retval = -1;
     char* path = path_remove_dot(requested_path);
-    amxc_var_t* requested_var = GETP_ARG(acl_rules, path);
+    amxc_var_t* requested_var = amxc_var_get_path(acl_rules, path,
+                                                  AMXC_VAR_FLAG_DEFAULT |
+                                                  AMXC_VAR_FLAG_NO_INDEX);
 
     // If no variant is found for the request, look at parents of the tree
     if(requested_var == NULL) {
@@ -231,11 +238,7 @@ static int amxa_get_filters_impl(amxc_var_t* acl_rules,
             // If no permissions were found look at parents of the tree
             retval = amxa_get_filters_from_parent(acl_rules, bitmask, filters, requested_path);
             // If no ACLs are found for parents, add requested_path to filters
-            if(retval != 0) {
-                filters_add_string(filters, requested_path);
-                retval = 0;
-                goto exit;
-            }
+            when_failed(retval, exit);
         }
         // There could be further restrictions on lower levels, but there is no need to check if
         // you have no access for current or parent level
@@ -394,12 +397,9 @@ static void amxa_notif_filter_all(amxc_var_t* notif_data,
         // Filter everything if the filter path is shorter than the event path
         if(amxc_string_text_length(filter_path) <= strlen(path)) {
             amxc_var_add_key(bool, notif_data, "filter-all", true);
-            goto exit;
+            break;
         }
     }
-
-exit:
-    return;
 }
 
 bool amxa_is_search_path_allowed(amxb_bus_ctx_t* ctx,
@@ -463,6 +463,10 @@ int amxa_get_filters(amxc_var_t* acl_rules,
     when_true(bitmask == 0, exit);
 
     retval = amxa_get_filters_impl(acl_rules, bitmask, filters, requested_path, INT32_MAX);
+    if(retval != 0) {
+        filters_add_string(filters, requested_path);
+        retval = 0;
+    }
 
 exit:
     return retval;
@@ -494,8 +498,6 @@ int amxa_filter_get_resp(amxc_var_t* get_resp, amxc_llist_t* filters) {
             amxa_filter_get_resp_params(entry, object_path, filters);
         }
     }
-
-    amxc_var_dump(get_resp, STDOUT_FILENO);
 
     retval = 0;
 exit:

@@ -121,14 +121,12 @@ static int acl_rule_new(acl_rule_t** rule) {
 }
 
 static void acl_rule_delete(acl_rule_t** rule) {
-    when_null(rule, exit);
-    when_null(*rule, exit);
     if((*rule)->parts != NULL) {
         amxc_llist_delete(&(*rule)->parts, amxc_string_list_it_free);
     }
     free(*rule);
     *rule = NULL;
-exit:
+
     return;
 }
 
@@ -189,7 +187,8 @@ exit:
     return;
 }
 
-static void split_parts(const char* path, amxc_var_t* var, amxc_llist_t* rule_list) {
+static int split_parts(const char* path, amxc_var_t* var, amxc_llist_t* rule_list) {
+    int retval = -1;
     amxc_string_split_status_t status = AMXC_STRING_SPLIT_OK;
     amxc_string_t full_path;
     amxc_string_init(&full_path, 0);
@@ -211,10 +210,11 @@ static void split_parts(const char* path, amxc_var_t* var, amxc_llist_t* rule_li
     }
     rule->var = var;
     amxc_llist_append(rule_list, &rule->it);
+    retval = 0;
 
 exit:
     amxc_string_clean(&full_path);
-    return;
+    return retval;
 }
 
 static int compare_path_lengths(amxc_llist_it_t* it1, amxc_llist_it_t* it2) {
@@ -400,7 +400,8 @@ int amxa_merge_rules(const amxc_var_t* data, const char* dest_file) {
 
     amxc_var_for_each(var, data) {
         const char* path = amxc_var_key(var);
-        split_parts(path, var, &rule_list);
+        retval = split_parts(path, var, &rule_list);
+        when_failed(retval, exit);
     }
 
 

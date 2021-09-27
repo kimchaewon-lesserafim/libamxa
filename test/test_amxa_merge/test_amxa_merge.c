@@ -90,6 +90,28 @@ void test_amxa_merge_rules_invalid(UNUSED void** state) {
     amxc_var_clean(&var);
 }
 
+void test_amxa_merge_non_existing_file(UNUSED void** state) {
+    amxc_var_t* data = NULL;
+
+    data = data_from_json("../examples/01_non_existing.json");
+
+    assert_null(data);
+}
+
+void test_invalid_rule(UNUSED void** state) {
+    amxc_var_t* data = NULL;
+
+    data = data_from_json("./invalid/tr181-mqtt.json");
+    assert_int_not_equal(amxa_merge_rules(data, "../invalid/merged.json"), 0);
+
+    amxc_var_delete(&data);
+
+    data = data_from_json("./invalid/dhcpv4.json");
+    assert_int_not_equal(amxa_merge_rules(data, "../invalid/merged.json"), 0);
+
+    amxc_var_delete(&data);
+}
+
 void test_single_rule(UNUSED void** state) {
     amxc_var_t* data = NULL;
     uint32_t permissions = 0;

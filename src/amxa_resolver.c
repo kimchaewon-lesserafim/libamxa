@@ -313,7 +313,10 @@ static void loop_and_resolve(amxb_bus_ctx_t* ctx,
 
 int amxa_resolve_search_paths(amxb_bus_ctx_t* ctx, amxc_var_t* acl_rules, const char* fixed_part) {
     int retval = -1;
+    amxd_path_t current_path;
     amxc_var_t* root_branch = NULL;
+
+    amxd_path_init(&current_path, fixed_part);
 
     when_null(ctx, exit);
     when_null(acl_rules, exit);
@@ -321,13 +324,29 @@ int amxa_resolve_search_paths(amxb_bus_ctx_t* ctx, amxc_var_t* acl_rules, const 
     when_str_empty(fixed_part, exit);
     retval = 0;
 
-    root_branch = GETP_ARG(acl_rules, fixed_part);
+    root_branch = amxc_var_get_path(acl_rules, amxd_path_get(&current_path, 0),
+                                    AMXC_VAR_FLAG_DEFAULT | AMXC_VAR_FLAG_NO_INDEX);
+    while(root_branch == NULL) {
+        char* part = amxd_path_get_last(&current_path, true);
+        const char* path = amxd_path_get(&current_path, 0);
+        if((path == NULL) || (*path == 0) || (strncmp(path, "Device", 6) == 0)) {
+            free(part);
+            amxc_var_clean(acl_rules);
+            amxc_var_set_type(acl_rules, AMXC_VAR_ID_HTABLE);
+            retval = 0;
+            break;
+        }
+        free(part);
+        root_branch = amxc_var_get_path(acl_rules, path,
+                                        AMXC_VAR_FLAG_DEFAULT | AMXC_VAR_FLAG_NO_INDEX);
+    }
     when_null(root_branch, exit);
 
-    loop_and_resolve(ctx, acl_rules, root_branch, fixed_part);
+    loop_and_resolve(ctx, acl_rules, root_branch, amxd_path_get(&current_path, 0));
     remove_search_paths(root_branch, fixed_part);
 
     retval = 0;
 exit:
+    amxd_path_clean(&current_path);
     return retval;
 }

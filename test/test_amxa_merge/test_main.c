@@ -68,6 +68,8 @@
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_amxa_merge_rules_invalid),
+        cmocka_unit_test(test_amxa_merge_non_existing_file),
+        cmocka_unit_test(test_invalid_rule),
         cmocka_unit_test(test_single_rule),
         cmocka_unit_test(test_deep_param_no_permissions),
         cmocka_unit_test(test_low_param_no_permissions),

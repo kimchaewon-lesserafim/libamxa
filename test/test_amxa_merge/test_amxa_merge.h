@@ -62,6 +62,8 @@
 #define __TEST_ACL_MERGE_H__
 
 void test_amxa_merge_rules_invalid(void** state);
+void test_amxa_merge_non_existing_file(void** state);
+void test_invalid_rule(void** state);
 void test_single_rule(void** state);
 void test_deep_param_no_permissions(void** state);
 void test_low_param_no_permissions(void** state);

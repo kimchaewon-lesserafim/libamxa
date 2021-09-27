@@ -1,0 +1,117 @@
+%define {
+    %persistent object Greeter {
+        %persistent %read-only object History[] {
+            counted with NumberOfHistoryEntries;
+            
+            %persistent %read-only string From {
+                on action validate call check_maximum_length 64;
+            }
+            %persistent %read-only string Message {
+                on action validate call check_maximum_length 256;
+            }
+            %persistent bool Retain = false;
+
+            object Info[] {
+                counted with NumberOfInfoEntries;
+                string Text = "";
+            }
+        }
+    }
+
+    object Object {
+        object With {
+            object NoAcls {
+                string Text;
+            }
+        }
+    }
+
+    object Device {
+        object IP {
+            object Interface[] {
+                counted with InterfaceNumberOfEntries;
+                %persistent bool Enable;
+                %persistent bool IPv4Enable;
+                %persistent bool IPv6Enable;
+                %persistent bool ULAEnable;
+                %read-only string Status {
+                    default "Unknown";
+                }
+                %persistent %unique %key string Alias {
+                    on action validate call check_maximum_length 64;
+                }
+                %persistent string Name {
+                    on action validate call check_maximum_length 64;
+                    default "";
+                }
+                %read-only uint32 LastChange;
+                %persistent string LowerLayers {
+                    on action validate call check_maximum_length 1024;
+                }
+                %persistent string Router {
+                     on action validate call check_maximum_length 256;
+                     default "Device.Routing.Router.1.";
+                }
+                %persistent uint32 MaxMTUSize {
+                    on action validate call check_range { min = 64, max = 65535 };
+                    default 1500;
+                }
+                string Type {
+                    on action validate call check_enum ["Normal", "Loopback", "Tunnel", "Tunneled"];
+                    default "Normal";
+                }
+                %persistent bool Loopback;
+                %persistent bool AutoIPEnable = false;
+            }
+        }
+
+        object WiFi {
+            object Radio[] {
+                string Alias;
+                bool Enable;
+                string Status;
+                string Name;
+            }
+        }
+    }
+}
+
+%populate {
+    object Greeter.History {
+        instance add() {
+            parameter From = "odl parser";
+            parameter Message = "Welcome to the Greeter App";
+            parameter Retain = true;
+        }
+        instance add() {
+            parameter From = "me";
+            parameter Message = "My message";
+            parameter Retain = false;
+        }
+        instance add() {
+            parameter From = "agent007";
+            parameter Message = "Currently spying";
+            parameter Retain = false;
+        }
+    }
+    object Device.IP.Interface {
+        instance add() {
+            parameter Enable = false;
+            parameter Name = "First";
+        }
+        instance add() {
+            parameter Enable = true;
+            parameter Name = "Second";
+        }
+    }
+    object Device.WiFi.Radio {
+        instance add() {
+            parameter Enable = false;
+            parameter Name = "First";
+        }
+        instance add() {
+            parameter Enable = true;
+            parameter Name = "Second";
+        }
+    }
+}
