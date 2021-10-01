@@ -72,5 +72,7 @@ void test_device_add_not_allowed(void** state);
 void test_device_del_not_allowed(void** state);
 void test_device_subscribe_allowed(void** state);
 void test_device_operate_allowed(void** state);
+void test_can_resolve_device_search_path(void** state);
+void test_can_resolve_device_phonebook_search_path(void** state);
 
 #endif // __TEST_AMXA_DEVICE_H__

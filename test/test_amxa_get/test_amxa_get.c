@@ -189,17 +189,18 @@ void test_amxa_filter_get_resp_instances(UNUSED void** state) {
 
     amxc_llist_init(&filters);
     amxc_string_new(&new_filter, 0);
-    amxc_string_setf(new_filter, "DHCPv4.Client.1.");
+    amxc_string_setf(new_filter, "DHCPv4.Client.1");
     amxc_llist_append(&filters, &new_filter->it);
     amxc_string_new(&new_filter, 0);
-    amxc_string_setf(new_filter, "DHCPv4.Client.2.");
+    amxc_string_setf(new_filter, "DHCPv4.Client.2");
     amxc_llist_append(&filters, &new_filter->it);
     amxc_string_new(&new_filter, 0);
-    amxc_string_setf(new_filter, "DHCPv4.Server.Pool.1.Client.1.IPv4Address.2.");
+    amxc_string_setf(new_filter, "DHCPv4.Server.Pool.1.Client.1.IPv4Address.2");
     amxc_llist_append(&filters, &new_filter->it);
 
     get_resp = test_invoke_get();
     assert_int_equal(amxa_filter_get_resp(get_resp, &filters), 0);
+    amxc_var_dump(get_resp, STDOUT_FILENO);
     first = GETI_ARG(get_resp, 0);
     assert_non_null(first);
     assert_non_null(GET_ARG(first, "DHCPv4."));
@@ -292,7 +293,7 @@ void test_amxa_get_is_not_allowed(UNUSED void** state) {
     assert_false(amxa_is_get_allowed(&filters, ""));
 
     amxc_string_new(&new_filter, 0);
-    amxc_string_setf(new_filter, "DHCPv4.");
+    amxc_string_setf(new_filter, "DHCPv4");
     amxc_llist_append(&filters, &new_filter->it);
 
     assert_false(amxa_is_get_allowed(&filters, requested_path));

@@ -127,3 +127,22 @@
     }
 }
 
+%define {
+    select Device {
+        object Node[] {
+            %unique %key string Alias;
+            string Type;
+        }
+    }
+}
+
+%define {
+    select Device {
+        object Phonebook {
+            object Contact[] {
+                string FirstName;
+                string LastName;
+            }
+        }
+    }
+}

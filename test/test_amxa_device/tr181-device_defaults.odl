@@ -3,4 +3,20 @@
         instance add (0, "cpe-stack-1");
         instance add (0, "cpe-stack-2");
     }
+    object Device.Node {
+        instance add (0, "cpe-node-1") {
+            parameter Type = "Alarm";
+        }
+        instance add (0, "cpe-node-2") {
+            parameter Type = "AntiTheft";
+        }
+    }
+    object Device.Phonebook.Contact {
+        instance add (0, "cpe-contact-1") {
+            parameter FirstName = "John";
+        }
+        instance add (0, "cpe-contact-2") {
+            parameter FirstName = "James";
+        }
+    }
 }

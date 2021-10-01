@@ -74,6 +74,8 @@ int main(void) {
         cmocka_unit_test(test_device_del_not_allowed),
         cmocka_unit_test(test_device_subscribe_allowed),
         cmocka_unit_test(test_device_operate_allowed),
+        cmocka_unit_test(test_can_resolve_device_search_path),
+        cmocka_unit_test(test_can_resolve_device_phonebook_search_path),
     };
     return cmocka_run_group_tests(tests, test_amxa_validate_setup, test_amxa_validate_teardown);
 }

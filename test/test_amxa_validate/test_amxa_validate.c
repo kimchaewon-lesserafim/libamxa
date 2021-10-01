@@ -211,7 +211,7 @@ void test_permissions_not_found(UNUSED void** state) {
 
     returned_filter = amxc_llist_it_get_data(amxc_llist_get_first(&filters), amxc_string_t, it);
     assert_non_null(returned_filter);
-    assert_string_equal(amxc_string_get(returned_filter, 0), "DHCPv6.");
+    assert_string_equal(amxc_string_get(returned_filter, 0), "DHCPv6");
 
     amxc_llist_clean(&filters, amxc_string_list_it_free);
     amxc_var_delete(&access_rights);
@@ -229,7 +229,7 @@ void test_parent_returns_filters(UNUSED void** state) {
 
     returned_filter = amxc_llist_it_get_data(amxc_llist_get_first(&filters), amxc_string_t, it);
     assert_non_null(returned_filter);
-    assert_string_equal(amxc_string_get(returned_filter, 0), "DHCPv4.");
+    assert_string_equal(amxc_string_get(returned_filter, 0), "DHCPv4");
 
     amxc_llist_clean(&filters, amxc_string_list_it_free);
     amxc_var_delete(&access_rights);
@@ -286,7 +286,7 @@ void test_current_level_no_permissions(UNUSED void** state) {
 
     returned_filter = amxc_llist_it_get_data(amxc_llist_get_first(&filters), amxc_string_t, it);
     assert_non_null(returned_filter);
-    assert_string_equal(amxc_string_get(returned_filter, 0), "DHCPv4.");
+    assert_string_equal(amxc_string_get(returned_filter, 0), "DHCPv4");
 
     amxc_llist_clean(&filters, amxc_string_list_it_free);
     amxc_var_delete(&access_rights);
@@ -318,7 +318,7 @@ void test_parent_and_child_acls(UNUSED void** state) {
 
     returned_filter = amxc_llist_it_get_data(amxc_llist_get_first(&filters), amxc_string_t, it);
     assert_non_null(returned_filter);
-    assert_string_equal(amxc_string_get(returned_filter, 0), "DHCPv4.Server.Pool.1.");
+    assert_string_equal(amxc_string_get(returned_filter, 0), "DHCPv4.Server.Pool.1");
 
     amxc_llist_clean(&filters, amxc_string_list_it_free);
     amxc_var_delete(&access_rights);
@@ -349,7 +349,7 @@ void test_missing_parent_rule_no_permissions(UNUSED void** state) {
 
     returned_filter = amxc_llist_it_get_data(amxc_llist_get_first(&filters), amxc_string_t, it);
     assert_non_null(returned_filter);
-    assert_string_equal(amxc_string_get(returned_filter, 0), "DHCPv4.Server.");
+    assert_string_equal(amxc_string_get(returned_filter, 0), "DHCPv4.Server");
 
     amxc_llist_clean(&filters, amxc_string_list_it_free);
     amxc_var_delete(&access_rights);

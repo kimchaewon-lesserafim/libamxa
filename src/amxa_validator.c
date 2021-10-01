@@ -92,11 +92,20 @@ static void path_remove_last(amxd_path_t* path) {
     }
 }
 
+static int string_strip_dot(int c) {
+    if(c == '.') {
+        return 1;
+    } else {
+        return 0;
+    }
+}
+
 static void filters_add_string(amxc_llist_t* filters, const char* path) {
     amxc_string_t* new_filter = NULL;
 
     amxc_string_new(&new_filter, 0);
     amxc_string_setf(new_filter, "%s", path);
+    amxc_string_trimr(new_filter, string_strip_dot);
     amxc_llist_append(filters, &new_filter->it);
 }
 
@@ -163,7 +172,7 @@ static void amxa_get_filters_from_child(amxc_var_t* current_branch,
         acls = GET_ARG(next_branch, "\%ACL");
         if(acls != NULL) {
             update_filters(acls, bitmask, filters,
-                           amxd_path_get(&next_path, AMXD_OBJECT_TERMINATE));
+                           amxd_path_get(&next_path, 0));
         }
         if(depth > 0) {
             amxa_get_filters_from_child(next_branch, bitmask, filters,
@@ -226,14 +235,14 @@ static int amxa_get_filters_impl(amxc_var_t* acl_rules,
         retval = amxa_get_filters_from_parent(acl_rules, bitmask, filters, requested_path);
         // If no ACLs are found for parents, add requested_path to filters
         if(retval != 0) {
-            filters_add_string(filters, requested_path);
+            filters_add_string(filters, path);
             retval = 0;
         }
     } else {
         // Look for permissions at current level
         amxc_var_t* acls = GET_ARG(requested_var, "\%ACL");
         if(acls != NULL) {
-            update_filters(acls, bitmask, filters, requested_path);
+            update_filters(acls, bitmask, filters, path);
         } else {
             // If no permissions were found look at parents of the tree
             retval = amxa_get_filters_from_parent(acl_rules, bitmask, filters, requested_path);

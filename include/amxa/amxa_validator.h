@@ -114,6 +114,12 @@ bool amxa_is_search_path_allowed(amxb_bus_ctx_t* ctx,
    Checks the ACL rules using the requested path and a bitmask as inputs, and fills up a list with
    object, parameter, command and event paths that must be filtered out from the response.
 
+   @note
+   The data model paths that are added to the filters are not dot terminated. This is done on
+   purpose, because there is no indication of whether an ACL rule is applied to an object or a
+   parameter. If parameter paths were added to the filter list and they were dot terminated, this
+   would cause issues in filtering out the parameters.
+
    @param acl_rules variant containing the merged and resolved acl rules
    @param bitmask bitmask indicating the operator that is used in the request
    @param filters emtpy list of filters that will be filled up

@@ -240,3 +240,53 @@ void test_device_operate_allowed(UNUSED void** state) {
 
     amxc_var_delete(&access_rights);
 }
+
+void test_can_resolve_device_search_path(UNUSED void** state) {
+    amxc_var_t* acls = data_from_json("search_path_rules.json");
+
+    assert_int_equal(amxa_merge_rules(acls, "search_path_rules_merged.json"), 0);
+    amxc_var_delete(&acls);
+
+    acls = data_from_json("search_path_rules_merged.json");
+    amxc_var_dump(acls, STDOUT_FILENO);
+
+    assert_non_null(GETP_ARG(acls, "Device"));
+    assert_non_null(GETP_ARG(acls, "Device.Node.[Type == 'AntiTheft']"));
+    assert_non_null(GETP_ARG(acls, "Device.Phonebook.Contact.[FirstName == 'James']"));
+
+    amxa_resolve_search_paths(bus_ctx, acls, "Device.");
+    amxc_var_dump(acls, STDOUT_FILENO);
+    assert_non_null(GETP_ARG(acls, "Device"));
+    assert_null(GETP_ARG(acls, "Device.Node.[Type == 'AntiTheft']"));
+    assert_null(GETP_ARG(acls, "Device.Phonebook.Contact.[FirstName == 'James']"));
+    assert_non_null(GETP_ARG(acls, "Device.Node.2"));
+    assert_non_null(GETP_ARG(acls, "Device.Phonebook.Contact.2"));
+
+    amxc_var_delete(&acls);
+}
+
+// Test that you can resolve search paths when the fixed path provided to amxa_resolve_search_paths
+// is longer than the paths of the ACLs
+void test_can_resolve_device_phonebook_search_path(UNUSED void** state) {
+    amxc_var_t* acls = data_from_json("search_path_rules.json");
+
+    assert_int_equal(amxa_merge_rules(acls, "search_path_rules_merged.json"), 0);
+    amxc_var_delete(&acls);
+
+    acls = data_from_json("search_path_rules_merged.json");
+    amxc_var_dump(acls, STDOUT_FILENO);
+
+    assert_non_null(GETP_ARG(acls, "Device"));
+    assert_non_null(GETP_ARG(acls, "Device.Node.[Type == 'AntiTheft']"));
+    assert_non_null(GETP_ARG(acls, "Device.Phonebook.Contact.[FirstName == 'James']"));
+
+    amxa_resolve_search_paths(bus_ctx, acls, "Device.Phonebook.Contact.1.");
+    amxc_var_dump(acls, STDOUT_FILENO);
+    assert_non_null(GETP_ARG(acls, "Device"));
+    assert_non_null(GETP_ARG(acls, "Device.Node.[Type == 'AntiTheft']"));
+    assert_null(GETP_ARG(acls, "Device.Node.2"));
+    assert_null(GETP_ARG(acls, "Device.Phonebook.Contact.[FirstName == 'James']"));
+    assert_non_null(GETP_ARG(acls, "Device.Phonebook.Contact.2"));
+
+    amxc_var_delete(&acls);
+}

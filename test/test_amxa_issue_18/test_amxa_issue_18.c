@@ -363,7 +363,7 @@ void test_filter_instance(UNUSED void** state) {
 
     amxc_llist_for_each(it, &filters) {
         amxc_string_t* str = amxc_container_of(it, amxc_string_t, it);
-        assert_string_equal(path, amxc_string_get(str, 0));
+        assert_string_equal("Greeter.History.1", amxc_string_get(str, 0));
     }
 
     amxc_var_delete(&acls);
@@ -386,7 +386,7 @@ void test_filter_path_noacls(UNUSED void** state) {
 
     amxc_llist_for_each(it, &filters) {
         amxc_string_t* str = amxc_container_of(it, amxc_string_t, it);
-        assert_string_equal(path, amxc_string_get(str, 0));
+        assert_string_equal("Object.With.NoAcls", amxc_string_get(str, 0));
     }
     amxc_var_delete(&acls);
     amxc_llist_clean(&filters, amxc_string_list_it_free);
