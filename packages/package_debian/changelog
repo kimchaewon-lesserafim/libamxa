@@ -1,3 +1,10 @@
+libamxa (0.2.6) unstable; urgency=medium
+
+  * When parameter paths are added to the filter list, they have a dot suffix
+  * Resolving search paths can fail for paths with a Device. prefix
+
+ -- Johan JACOBS <johan.jacobs_ext@softathome.com>  Fri, 01 Oct 2021 07:19:06 +0000
+
 libamxa (0.2.5) unstable; urgency=medium
 
   * It is possible to bypass acl verification in object tree
