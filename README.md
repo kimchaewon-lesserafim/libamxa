@@ -77,10 +77,10 @@ You could install all tools needed for testing and developing on your local mach
 
 #### Prerequisites
 
-- [libamxc](https://gitlab.com/soft.at.home/ambiorix/libraries/libamxc) - Generic C api for common data containers
-- [libamxj](https://gitlab.com/soft.at.home/ambiorix/libraries/libamxj) - JSON parser & generator
-- [libamxd](https://gitlab.com/soft.at.home/ambiorix/libraries/libamxd) - Data model C API
-- [libamxb](https://gitlab.com/soft.at.home/ambiorix/libraries/libamxb) - Bus agnostic API
+- [libamxc](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxc) - Generic C api for common data containers
+- [libamxj](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxj) - JSON parser & generator
+- [libamxd](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxd) - Data model C API
+- [libamxb](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxb) - Bus agnostic API
 
 #### Build libamxa
 
@@ -90,7 +90,7 @@ You could install all tools needed for testing and developing on your local mach
 
     ```bash
     cd ~/amx_project/libraries/
-    git clone git@gitlab.com:soft.at.home/ambiorix/libraries/libamxa.git
+    git clone git@gitlab.com:prpl-foundation/components/ambiorix/libraries/libamxa.git
     ``` 
 
 1. Install dependencies
@@ -150,8 +150,8 @@ sudo dpkg -i ~/amx_project/libraries/libamxa/libamxa-<VERSION>.deb
 
 #### Prerequisites
 
-- [libamxp](https://gitlab.com/soft.at.home/ambiorix/libraries/libamxp) - Common patterns implementation
-- [libamxo](https://gitlab.com/soft.at.home/ambiorix/libraries/libamxo) - The ODL compiler library
+- [libamxp](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxp) - Common patterns implementation
+- [libamxo](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxo) - The ODL compiler library
 
 #### Run tests
 
