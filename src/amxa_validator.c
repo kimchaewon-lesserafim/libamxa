@@ -504,7 +504,11 @@ int amxa_filter_get_resp(amxc_var_t* get_resp, amxc_llist_t* filters) {
             amxc_htable_it_take(&entry->hit);
             amxc_var_delete(&entry);
         } else {
+            const amxc_htable_t* table = amxc_var_constcast(amxc_htable_t, entry);
             amxa_filter_get_resp_params(entry, object_path, filters);
+            if(amxc_htable_is_empty(table)) {
+                amxc_var_delete(&entry);
+            }
         }
     }
 

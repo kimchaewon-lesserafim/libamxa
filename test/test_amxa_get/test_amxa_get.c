@@ -238,6 +238,7 @@ void test_amxa_filter_get_resp_params(UNUSED void** state) {
     get_resp = test_invoke_get();
     assert_int_equal(amxa_filter_get_resp(get_resp, &filters), 0);
     first = GETI_ARG(get_resp, 0);
+    amxc_var_dump(first, STDOUT_FILENO);
     assert_non_null(first);
     assert_non_null(GET_ARG(first, "DHCPv4."));
     assert_non_null(GET_ARG(first, "DHCPv4.Client.1."));
@@ -257,6 +258,45 @@ void test_amxa_filter_get_resp_params(UNUSED void** state) {
     assert_null(GETP_ARG(first, "'DHCPv4.Server.Pool.1.Client.1.IPv4Address.2.'.IPAddress"));
     assert_non_null(GETP_ARG(first, "'DHCPv4.Server.Pool.1.Client.1.IPv4Address.1.'.IPAddress"));
 
+    amxc_var_delete(&get_resp);
+    amxc_llist_clean(&filters, amxc_string_list_it_free);
+}
+
+// Test that if all parameters are filtered from a get response, the object is also removed from the
+// response
+void test_amxa_filter_get_resp_params_all(UNUSED void** state) {
+    amxc_var_t* ret = NULL;
+    amxc_var_t* get_resp = NULL;
+    amxd_object_t* target_object = NULL;
+    amxc_var_t args;
+    amxc_llist_t filters;
+    amxc_string_t* new_filter = NULL;
+
+    amxc_llist_init(&filters);
+    amxc_string_new(&new_filter, 0);
+    amxc_string_setf(new_filter, "DHCPv4.Server.Pool.1.Client.1.IPv4Address.2.IPAddress");
+    amxc_llist_append(&filters, &new_filter->it);
+    amxc_string_new(&new_filter, 0);
+    amxc_string_setf(new_filter, "DHCPv4.Server.Pool.1.Client.1.IPv4Address.2.LeaseTimeRemaining");
+    amxc_llist_append(&filters, &new_filter->it);
+
+    amxc_var_init(&args);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+
+    amxc_var_new(&get_resp);
+    amxc_var_set_type(get_resp, AMXC_VAR_ID_LIST);
+    ret = amxc_var_add(amxc_htable_t, get_resp, NULL);
+
+    target_object = amxd_dm_findf(&dm, "DHCPv4.Server.Pool.1.Client.1.IPv4Address.2.");
+    assert_non_null(target_object);
+    amxc_var_add_key(int32_t, &args, "depth", INT32_MAX);
+    assert_int_equal(amxd_object_invoke_function(target_object, "_get", &args, ret), 0);
+    amxc_var_dump(ret, 1);
+
+    assert_int_equal(amxa_filter_get_resp(get_resp, &filters), 0);
+    amxc_var_dump(get_resp, 1);
+
+    amxc_var_clean(&args);
     amxc_var_delete(&get_resp);
     amxc_llist_clean(&filters, amxc_string_list_it_free);
 }
