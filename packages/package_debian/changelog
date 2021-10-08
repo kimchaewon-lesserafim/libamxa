@@ -1,3 +1,10 @@
+libamxa (0.2.7) unstable; urgency=medium
+
+  * Remove object if all parameters are filtered out
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 08 Oct 2021 14:12:34 +0000
+
 libamxa (0.2.6) unstable; urgency=medium
 
   * When parameter paths are added to the filter list, they have a dot suffix

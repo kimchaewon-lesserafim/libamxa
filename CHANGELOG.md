@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.2.7 - 2021-10-08(14:12:34 +0000)
+
+### Fixes
+
+- Remove object if all parameters are filtered out
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v0.2.6 - 2021-10-01(07:18:52 +0000)
 
 ### Fixes
