@@ -332,8 +332,6 @@ int amxa_resolve_search_paths(amxb_bus_ctx_t* ctx, amxc_var_t* acl_rules, const 
         if((path == NULL) || (*path == 0) ||
            ((strlen(path) == 6) && (strncmp(path, "Device", 6) == 0))) {
             free(part);
-            amxc_var_clean(acl_rules);
-            amxc_var_set_type(acl_rules, AMXC_VAR_ID_HTABLE);
             retval = 0;
             break;
         }

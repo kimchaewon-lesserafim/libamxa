@@ -320,8 +320,10 @@ void test_resolve_path_noacls(UNUSED void** state) {
     assert_int_equal(amxa_resolve_search_paths(bus_ctx, acls, path), 0);
     amxc_var_dump(acls, STDOUT_FILENO);
 
-    assert_null(GETP_ARG(acls, "Greeter"));
-    assert_null(GETP_ARG(acls, "Greeter.History"));
+    assert_non_null(GETP_ARG(acls, "Greeter"));
+    assert_non_null(GETP_ARG(acls, "Greeter.History"));
+    assert_non_null(GETP_ARG(acls, "Greeter.History.[From != 'agent007']"));
+    assert_non_null(GETP_ARG(acls, "Greeter.History.[From == 'agent007']"));
     assert_null(amxc_var_get_path(acls, "Greeter.History.1", AMXC_VAR_FLAG_DEFAULT | AMXC_VAR_FLAG_NO_INDEX));
     assert_null(amxc_var_get_path(acls, "Greeter.History.2", AMXC_VAR_FLAG_DEFAULT | AMXC_VAR_FLAG_NO_INDEX));
     assert_null(amxc_var_get_path(acls, "Greeter.History.3", AMXC_VAR_FLAG_DEFAULT | AMXC_VAR_FLAG_NO_INDEX));
@@ -404,7 +406,9 @@ void test_resolve_device_path_skipped(UNUSED void** state) {
     assert_int_equal(amxa_resolve_search_paths(bus_ctx, acls, path), 0);
     amxc_var_dump(acls, STDOUT_FILENO);
     acl_table = amxc_var_constcast(amxc_htable_t, acls);
-    assert_true(amxc_htable_is_empty(acl_table));
+    assert_false(amxc_htable_is_empty(acl_table));
+    assert_non_null(GETP_ARG(acls, "Device.IP.Interface.[Enable==True]"));
+    assert_non_null(GETP_ARG(acls, "Device.WiFi.Radio.[Enable==True]"));
 
     amxc_var_delete(&acls);
 }

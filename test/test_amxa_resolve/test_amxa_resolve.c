@@ -378,3 +378,20 @@ void test_search_path_resolution_with_device_prefix(UNUSED void** state) {
 
     amxc_var_delete(&acls);
 }
+
+void test_amxa_resolve_not_empty(UNUSED void** state) {
+    amxc_var_t acls;
+    amxc_var_t* device;
+
+    amxc_var_init(&acls);
+    amxc_var_set_type(&acls, AMXC_VAR_ID_HTABLE);
+    device = amxc_var_add_key(amxc_htable_t, &acls, "Device", NULL);
+    amxc_var_add_key(uint32_t, device, "\%Order", 1);
+    amxc_var_add_key(cstring_t, device, "\%ACL", "0xFFF");
+
+    amxa_resolve_search_paths(bus_ctx, &acls, "Device.MQTT.");
+    amxc_var_dump(&acls, STDOUT_FILENO);
+    assert_false(amxc_htable_is_empty(amxc_var_constcast(amxc_htable_t, &acls)));
+
+    amxc_var_clean(&acls);
+}
