@@ -241,6 +241,76 @@ paths from this level onwards (i.e. for all deeper levels as well). If permissio
 need to be mentioned explicitly. When permission information is missing, it is assumed that no
 permissions are granted.
 
+### ACL rules for Get Supported Data Model messages (GSDM)
+
+The `r` flag used in `Param`, `Obj` and `CommandEvent` permissions indicates whether meta-data can
+be read from parameters, objects, commands and events using GSDM messages. Note that the target
+paths for these rules work a bit different than for the other operations. It does not make sense to
+restrict GSDM access when the target path is an instance or wildcard, because it is not possible to
+execute a GSDM operation on these types of paths (in the current version of the USP specification).
+
+Consider the following example:
+
+```json
+{
+    "DHCPv4.Client.1.": {
+        "Order": 1,
+        "Param": "-wxn",
+        "Obj": "rwxn",
+        "InstantiatedObj": "rwxn",
+        "CommandEvent": "rwxn"
+    },
+    "DHCPv4.Server.Pool.*.": {
+        "Order": 2,
+        "Param": "rwxn",
+        "Obj": "-wxn",
+        "InstantiatedObj": "rwxn",
+        "CommandEvent": "rwxn"
+    },
+    "DHCPv4.Relay.Forwarding.[Enable == True].": {
+        "Order": 3,
+        "Param": "rwxn",
+        "Obj": "rwxn",
+        "InstantiatedObj": "rwxn",
+        "CommandEvent": "-wxn"
+    }
+}
+```
+
+> ! WARNING !
+> Some people within BBF believe that wildcarded paths do make sense for supported paths. It is
+> possible that paths containing an asterisk should be replaced by supported paths with {i} before
+> evaluating the ACLs. This is currently undocumented anywhere in TR-369 and TR-181, so it is left
+> up to the implementation.
+
+The first rule makes sense for Get messages to prevent a controller from reading parameter values,
+but it does not make sense for GSDM messages, because it is not possible to invoke a GSDM operation
+using `DHCPv4.Client.1.` as an input path. 
+
+> ! WARNING !
+> In USP version 1.2 it will be allowed to execute a get supported dm operation on an instance path.
+> This is useful when different instances have diverging paths (e.g. different parameters). Perhaps
+> it will then make sense to take search paths, wildcards and instance numbers into account.
+> See [USP-542](https://issues.broadband-forum.org/browse/USP-542) for details.
+
+If there is a need to restrict access to meta-data for Client objects, an additional rule must be 
+added with a target path of `DHCPv4.Client.` and with an order that is lower than the first rule.
+If the order for the rule with `DHCPv4.Client.` is higher than the order for `DHCPv4.Client.1.`,
+then only the first rule will be used, because it applies recursively to all sub-objects and it has
+precedence due to its higher order.
+
+Both the second and third rule don't make any sense. They only restrict access to meta-data for
+objects, commands or events using a GSDM message, but it is not possible to use wildcards or search
+paths in GSDM messages. Consequently, neither of these rules will do anything and there is also no
+need to resolve search paths or wildcards present in the ACL rules before fitering GSDM responses.
+If access to meta-information must be restricted for the `Pool` or `Forwarding` object, the rules
+should be applied to the parent path path i.e. `DHCPv4.Server.Pool.` or
+`DHCPv4.Relay.Forwarding.`.
+
+Interesting note from USP-542:
+
+> If the Agent encounters a diverging Supported Data Model, e.g. due to the use of different Mounted Objects underneath a Mountpoint, the Agent will skip the traversal of the children Objects without adding any information to the Response and continue processing with the next unambiguous Object. The Supported Data Model of such divergent Objects can only be obtained by specifically using Instantiated Object Paths in the `obj_paths` field.
+
 ## Who can create ACL files?
 
 It is possible to add ACL files in the component repository. This gives the implementor of the

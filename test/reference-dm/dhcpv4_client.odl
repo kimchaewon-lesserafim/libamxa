@@ -33,6 +33,8 @@
             string Value;
         }
 
+        void Renew();
+
         object DummyOne {
             string Alias;
             object DummyTwo {

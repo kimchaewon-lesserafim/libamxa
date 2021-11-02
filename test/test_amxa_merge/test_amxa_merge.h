@@ -73,6 +73,7 @@ void test_different_permissions_per_instance(void** state);
 void test_multiple_subtrees(void** state);
 void test_high_order_beats_low_order(void** state);
 void test_complex_search_paths(void** state);
+void test_merge_get_supported(void** state);
 void test_get_instances_rules(void** state);
 
 void test_amxa_combine_rules_invalid(void** state);

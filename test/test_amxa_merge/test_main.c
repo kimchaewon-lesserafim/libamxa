@@ -79,6 +79,7 @@ int main(void) {
         cmocka_unit_test(test_multiple_subtrees),
         cmocka_unit_test(test_high_order_beats_low_order),
         cmocka_unit_test(test_complex_search_paths),
+        cmocka_unit_test(test_merge_get_supported),
         cmocka_unit_test(test_get_instances_rules),
         cmocka_unit_test(test_amxa_combine_rules_invalid),
         cmocka_unit_test(test_override_rule),

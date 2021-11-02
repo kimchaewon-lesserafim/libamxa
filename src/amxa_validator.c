@@ -198,7 +198,7 @@ exit:
     return ret;
 }
 
-static void amxa_filter_get_resp_params(amxc_var_t* entry,
+static void amxa_filter_response_params(amxc_var_t* entry,
                                         const char* object_path,
                                         amxc_llist_t* filters) {
     amxc_string_t full_path;
@@ -217,6 +217,95 @@ static void amxa_filter_get_resp_params(amxc_var_t* entry,
         amxc_string_reset(&full_path);
     }
     amxc_string_clean(&full_path);
+}
+
+static int amxa_filter_gsdm_params(const char* requested_path,
+                                   amxc_var_t* response,
+                                   amxc_var_t* acl_rules) {
+    amxc_llist_t filters;
+    int retval = -1;
+
+    amxc_llist_init(&filters);
+
+    retval = amxa_get_filters_impl(acl_rules, AMXA_PERMIT_GET, &filters,
+                                   requested_path, INT32_MAX);
+    when_failed(retval, exit);
+
+    amxc_var_for_each(entry, response) {
+        const char* object_path = amxc_var_key(entry);
+        bool remove = false;
+
+        remove = starts_with_path(object_path, &filters);
+        if(remove) {
+            amxc_var_t* supported_params = GET_ARG(entry, "supported_params");
+            amxc_var_delete(&supported_params);
+        }
+    }
+
+    retval = 0;
+exit:
+    amxc_llist_clean(&filters, amxc_string_list_it_free);
+    return retval;
+}
+
+static int amxa_filter_gsdm_obj(const char* requested_path,
+                                amxc_var_t* response,
+                                amxc_var_t* acl_rules) {
+    amxc_llist_t filters;
+    int retval = -1;
+
+    amxc_llist_init(&filters);
+
+    retval = amxa_get_filters_impl(acl_rules, AMXA_PERMIT_OBJ_INFO, &filters,
+                                   requested_path, INT32_MAX);
+    when_failed(retval, exit);
+
+    amxc_var_for_each(entry, response) {
+        const char* object_path = amxc_var_key(entry);
+        bool remove = false;
+
+        remove = starts_with_path(object_path, &filters);
+        if(remove) {
+            amxc_var_t* access = GET_ARG(entry, "access");
+            amxc_var_t* is_multi_instance = GET_ARG(entry, "is_multi_instance");
+            amxc_var_delete(&access);
+            amxc_var_delete(&is_multi_instance);
+        }
+    }
+
+    retval = 0;
+exit:
+    amxc_llist_clean(&filters, amxc_string_list_it_free);
+    return retval;
+}
+
+static int amxa_filter_gsdm_cmds(const char* requested_path,
+                                 amxc_var_t* response,
+                                 amxc_var_t* acl_rules) {
+    amxc_llist_t filters;
+    int retval = -1;
+
+    amxc_llist_init(&filters);
+
+    retval = amxa_get_filters_impl(acl_rules, AMXA_PERMIT_CMD_INFO, &filters,
+                                   requested_path, INT32_MAX);
+    when_failed(retval, exit);
+
+    amxc_var_for_each(entry, response) {
+        const char* object_path = amxc_var_key(entry);
+        bool remove = false;
+
+        remove = starts_with_path(object_path, &filters);
+        if(remove) {
+            amxc_var_t* supported_cmds = GET_ARG(entry, "supported_commands");
+            amxc_var_delete(&supported_cmds);
+        }
+    }
+
+    retval = 0;
+exit:
+    amxc_llist_clean(&filters, amxc_string_list_it_free);
+    return retval;
 }
 
 static int amxa_get_filters_impl(amxc_var_t* acl_rules,
@@ -481,20 +570,20 @@ exit:
     return retval;
 }
 
-int amxa_filter_get_resp(amxc_var_t* get_resp, amxc_llist_t* filters) {
+int amxa_filter_get_resp(amxc_var_t* response, amxc_llist_t* filters) {
     int retval = -1;
     amxc_var_t* first = NULL;
 
-    when_null(get_resp, exit);
+    when_null(response, exit);
     when_null(filters, exit);
-    when_true(amxc_var_type_of(get_resp) != AMXC_VAR_ID_LIST, exit);
+    when_true(amxc_var_type_of(response) != AMXC_VAR_ID_LIST, exit);
 
     if(amxc_llist_is_empty(filters)) {
         retval = 0;
         goto exit;
     }
 
-    first = GETI_ARG(get_resp, 0);
+    first = GETI_ARG(response, 0);
     amxc_var_for_each(entry, first) {
         const char* object_path = amxc_var_key(entry);
         bool remove = false;
@@ -505,7 +594,7 @@ int amxa_filter_get_resp(amxc_var_t* get_resp, amxc_llist_t* filters) {
             amxc_var_delete(&entry);
         } else {
             const amxc_htable_t* table = amxc_var_constcast(amxc_htable_t, entry);
-            amxa_filter_get_resp_params(entry, object_path, filters);
+            amxa_filter_response_params(entry, object_path, filters);
             if(amxc_htable_is_empty(table)) {
                 amxc_var_delete(&entry);
             }
@@ -539,6 +628,31 @@ bool amxa_is_get_allowed(amxc_llist_t* filters, const char* requested_path) {
     allowed = true;
 exit:
     return allowed;
+}
+
+int amxa_filter_get_supported_resp(const char* requested_path,
+                                   amxc_var_t* response,
+                                   amxc_var_t* acl_rules) {
+    int retval = -1;
+    amxc_var_t* first = NULL;
+
+    when_null(response, exit);
+    when_str_empty(requested_path, exit);
+    when_null(acl_rules, exit);
+    when_true(amxc_var_type_of(response) != AMXC_VAR_ID_LIST, exit);
+
+    first = GETI_ARG(response, 0);
+
+    retval = amxa_filter_gsdm_params(requested_path, first, acl_rules);
+    when_failed(retval, exit);
+    retval = amxa_filter_gsdm_obj(requested_path, first, acl_rules);
+    when_failed(retval, exit);
+    retval = amxa_filter_gsdm_cmds(requested_path, first, acl_rules);
+    when_failed(retval, exit);
+
+    retval = 0;
+exit:
+    return retval;
 }
 
 bool amxa_is_add_allowed(amxb_bus_ctx_t* ctx, amxc_var_t* acl_rules, const char* requested_path) {

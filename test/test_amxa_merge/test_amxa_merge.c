@@ -332,6 +332,34 @@ void test_complex_search_paths(UNUSED void** state) {
     amxc_var_delete(&data);
 }
 
+void test_merge_get_supported(UNUSED void** state) {
+    amxc_var_t* data = NULL;
+    uint32_t permissions = 0;
+
+    data = data_from_json("../examples/10_get_supported.json");
+
+    assert_int_equal(amxa_merge_rules(data, "../examples/10_merged.json"), 0);
+
+    amxc_var_delete(&data);
+
+    // Read merged file and verify outputs
+    data = data_from_json("../examples/10_merged.json");
+
+    permissions = GETP_UINT32(data, "DHCPv4.\%ACL");
+    assert_int_equal(permissions, AMXA_PERMIT_ALL);
+
+    permissions = GETP_UINT32(data, "DHCPv4.Client.\%ACL");
+    assert_int_equal(permissions, AMXA_PERMIT_ALL ^ AMXA_PERMIT_CMD_INFO);
+
+    permissions = GETP_UINT32(data, "DHCPv4.Server.\%ACL");
+    assert_int_equal(permissions, AMXA_PERMIT_ALL ^ AMXA_PERMIT_GET);
+
+    permissions = GETP_UINT32(data, "DHCPv4.Relay.\%ACL");
+    assert_int_equal(permissions, AMXA_PERMIT_ALL ^ AMXA_PERMIT_OBJ_INFO);
+
+    amxc_var_delete(&data);
+}
+
 void test_get_instances_rules(UNUSED void** state) {
     amxc_var_t* data = NULL;
     uint32_t permissions = 0;
@@ -580,7 +608,7 @@ void test_amxa_parse_files_invalid(UNUSED void** state) {
 void test_load_rules_from_dir(UNUSED void** state) {
     amxc_var_t* data = NULL;
     amxc_var_t* result = NULL;
-    const char* outputfile = "../examples/10_merged.json";
+    const char* outputfile = "../examples/multi_files_merged.json";
     char* current_wd = getcwd(NULL, 0);
     amxc_string_t full_dir;
     amxc_string_init(&full_dir, 0);

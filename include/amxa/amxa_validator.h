@@ -143,13 +143,37 @@ int amxa_get_filters(amxc_var_t* acl_rules,
    retrieved with @ref amxa_get_filters to filter out all objects and parameters from the get
    response that the requester does not have access to.
 
-   @param get_resp get response obtained from amxb_get
+   @param response get response obtained from amxb_get
    @param filters list of filters that must be applied to the get response
 
    @return
    0 in case of success, -1 in case of error
  */
-int amxa_filter_get_resp(amxc_var_t* get_resp, amxc_llist_t* filters);
+
+int amxa_filter_get_resp(amxc_var_t* response, amxc_llist_t* filters);
+
+/**
+   @ingroup amxa_validator
+   @brief
+   Filter out meta-information about supported objects, parameters, commands and events from a get
+   supported dm response that the requester does not have access to.
+
+   A get_supported operation can be executed with amxb_get_supported, but might need to be filtered
+   out based on the access rights. The response can be filtered with this function
+
+   @note
+   TODO: handle supported paths
+
+   @param requested_path path used to invoke a get_supported operation
+   @param response get_supported response obtained from amxb_get_supported
+   @param acl_rules variant containing the merged acl rules
+
+   @return
+   0 in case of success, -1 in case of error
+ */
+int amxa_filter_get_supported_resp(const char* requested_path,
+                                   amxc_var_t* response,
+                                   amxc_var_t* acl_rules);
 
 /**
    @ingroup amxa_validator
