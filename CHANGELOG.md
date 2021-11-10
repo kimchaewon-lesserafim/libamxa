@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.3.0 - 2021-11-10(15:33:34 +0000)
+
+### New
+
+- It must be possible to filter get_supported messages based on ACL filters
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v0.2.11 - 2021-10-29(04:34:24 +0000)
 
 ### Changes
