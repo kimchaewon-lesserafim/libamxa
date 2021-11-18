@@ -1,5 +1,5 @@
 variables:
-  TEST_DEPS: libamxo=1.4.5
+  TEST_DEPS: libamxo=1.4.6
   DOC_GEN_CMD: "make doc"
   BUILD_TARGET: libamxa
   BUILD_DEPS: libamxc=1.4.3 libamxj=0.3.34 libamxd=3.2.12 libamxb=3.5.6
