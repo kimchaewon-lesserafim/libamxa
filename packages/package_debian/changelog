@@ -1,3 +1,9 @@
+libamxa (0.3.12) unstable; urgency=medium
+
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Thu, 16 Dec 2021 09:38:31 +0000
+
 libamxa (0.3.11) unstable; urgency=medium
 
   * Update dependencies in .gitlab-ci.yml
