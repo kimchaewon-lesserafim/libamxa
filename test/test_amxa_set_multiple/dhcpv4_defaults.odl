@@ -1,0 +1,22 @@
+%populate {
+    object DHCPv4.Client {
+        instance add (0, "test-client-1") {
+            object SentOption {
+                instance add (0, "test-option-1");
+            }
+        }
+    }
+    object DHCPv4.Client {
+        instance add (0, "test-client-2") {
+            object SentOption {
+                instance add (0, "test-option-1");
+            }
+        }
+    }
+    object DHCPv4.Relay.Forwarding {
+        instance add (0, "forwarding-1");
+    }
+    object DHCPv4.Relay.Forwarding {
+        instance add (0, "forwarding-2");
+    }
+}
