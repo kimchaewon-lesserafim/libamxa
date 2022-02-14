@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.4.0 - 2022-02-14(14:08:35 +0000)
+
+### New
+
+- Implement amxa_set_multiple
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v0.3.16 - 2022-02-07(13:38:45 +0000)
 
 ### Changes
