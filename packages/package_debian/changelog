@@ -1,3 +1,9 @@
+libamxa (0.4.1) unstable; urgency=medium
+
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Tue, 15 Feb 2022 17:20:26 +0000
+
 libamxa (0.4.0) unstable; urgency=medium
 
   * Implement amxa_set_multiple
