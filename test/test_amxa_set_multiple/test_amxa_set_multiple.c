@@ -81,6 +81,7 @@
 
 #include "amxa_merger_priv.h"
 #include "test_amxa_set_multiple.h"
+#include "test_amxa_common.h"
 #include "dummy_backend.h"
 
 #define UNUSED __attribute__((unused))
@@ -90,24 +91,7 @@ const uint32_t AMXA_PERMIT_OBJ_ALL = AMXA_PERMIT_OBJ_INFO | AMXA_PERMIT_ADD | AM
 const uint32_t AMXA_PERMIT_INST_ALL = AMXA_PERMIT_GET_INST | AMXA_PERMIT_DEL | AMXA_PERMIT_SUBS_OBJ_DEL;
 const uint32_t AMXA_PERMIT_CMD_EVT_ALL = AMXA_PERMIT_CMD_INFO | AMXA_PERMIT_OPER | AMXA_PERMIT_SUBS_EVT_OPER_COMP;
 
-static amxd_dm_t dm;
-static amxb_bus_ctx_t* bus_ctx = NULL;
-static amxo_parser_t parser;
-static const char* odl_root = "../reference-dm/dhcpv4_root.odl";
-static const char* odl_defaults = "dhcpv4_defaults.odl";
 static const char* acl_file = "set_rules_merged.json";
-
-static void handle_events(void) {
-    printf("Handling events ");
-    while(amxp_signal_read() == 0) {
-        printf(".");
-    }
-    printf("\n");
-}
-
-static void connection_read(UNUSED int fd, UNUSED void* priv) {
-    // Do nothing
-}
 
 static bool test_verify_data(const amxc_var_t* data, const char* field, const char* value) {
     bool rv = false;
@@ -127,45 +111,9 @@ static bool test_verify_data(const amxc_var_t* data, const char* field, const ch
     return rv;
 }
 
-int test_amxa_setup(UNUSED void** state) {
-    amxd_object_t* root_obj = NULL;
-    amxc_var_t* data = NULL;
-
-    assert_int_equal(amxd_dm_init(&dm), amxd_status_ok);
-    assert_int_equal(amxo_parser_init(&parser), 0);
-
-    assert_int_equal(test_register_dummy_be(), 0);
-    root_obj = amxd_dm_get_root(&dm);
-    assert_non_null(root_obj);
-
-    assert_int_equal(amxo_parser_parse_file(&parser, odl_root, root_obj), 0);
-    assert_int_equal(amxo_parser_parse_file(&parser, odl_defaults, root_obj), 0);
-
-    assert_int_equal(amxb_connect(&bus_ctx, "dummy:/tmp/dummy.sock"), 0);
-    amxo_connection_add(&parser, 101, connection_read, "dummy:/tmp/dummy.sock", AMXO_BUS, bus_ctx);
-    amxb_register(bus_ctx, &dm);
-
-    handle_events();
-
-    data = data_from_json("set_rules.json");
-    assert_int_equal(amxa_merge_rules(data, acl_file), 0);
-    amxc_var_delete(&data);
-
-    return 0;
-}
-
-int test_amxa_teardown(UNUSED void** state) {
-    amxb_free(&bus_ctx);
-
-    amxo_parser_clean(&parser);
-    amxd_dm_clean(&dm);
-
-    test_unregister_dummy_be();
-    return 0;
-}
-
 void test_set_multiple_fails_with_invalid_input(UNUSED void** state) {
     amxc_var_t request;
+    amxb_bus_ctx_t* bus_ctx = test_amxa_get_bus_ctx();
     const char* dummy_file = "test";
 
     assert_int_equal(amxa_set_multiple(NULL, 0, NULL, NULL, NULL, 0), -1);
@@ -180,6 +128,7 @@ void test_set_multiple_allowed_non_partial_success(UNUSED void** state) {
     amxc_var_t ret;
     amxc_var_t* req = NULL;
     amxc_var_t* parameters = NULL;
+    amxb_bus_ctx_t* bus_ctx = test_amxa_get_bus_ctx();
 
     amxc_var_init(&req_paths);
     amxc_var_init(&ret);
@@ -210,6 +159,7 @@ void test_set_multiple_allowed_non_partial_failure(UNUSED void** state) {
     amxc_var_t ret;
     amxc_var_t* req = NULL;
     amxc_var_t* parameters = NULL;
+    amxb_bus_ctx_t* bus_ctx = test_amxa_get_bus_ctx();
 
     amxc_var_init(&req_paths);
     amxc_var_init(&ret);
@@ -240,6 +190,7 @@ void test_set_multiple_allowed_partial_failure(UNUSED void** state) {
     amxc_var_t ret;
     amxc_var_t* req = NULL;
     amxc_var_t* parameters = NULL;
+    amxb_bus_ctx_t* bus_ctx = test_amxa_get_bus_ctx();
 
     amxc_var_init(&req_paths);
     amxc_var_init(&ret);
@@ -271,6 +222,7 @@ void test_set_multiple_required_not_allowed_non_partial(UNUSED void** state) {
     amxc_var_t ret;
     amxc_var_t* req = NULL;
     amxc_var_t* parameters = NULL;
+    amxb_bus_ctx_t* bus_ctx = test_amxa_get_bus_ctx();
 
     amxc_var_init(&req_paths);
     amxc_var_init(&ret);
@@ -302,6 +254,7 @@ void test_set_multiple_required_not_allowed_partial(UNUSED void** state) {
     amxc_var_t ret;
     amxc_var_t* req = NULL;
     amxc_var_t* parameters = NULL;
+    amxb_bus_ctx_t* bus_ctx = test_amxa_get_bus_ctx();
 
     amxc_var_init(&req_paths);
     amxc_var_init(&ret);
@@ -336,6 +289,7 @@ void test_set_multiple_optional_allowed_non_partial(UNUSED void** state) {
     amxc_var_t* req = NULL;
     amxc_var_t* parameters = NULL;
     amxc_var_t* oparameters = NULL;
+    amxb_bus_ctx_t* bus_ctx = test_amxa_get_bus_ctx();
 
     amxc_var_init(&req_paths);
     amxc_var_init(&ret);
@@ -366,6 +320,7 @@ void test_set_multiple_optional_not_allowed_non_partial(UNUSED void** state) {
     amxc_var_t* req = NULL;
     amxc_var_t* parameters = NULL;
     amxc_var_t* oparameters = NULL;
+    amxb_bus_ctx_t* bus_ctx = test_amxa_get_bus_ctx();
 
     amxc_var_init(&req_paths);
     amxc_var_init(&ret);
@@ -397,6 +352,7 @@ void test_set_multiple_optional_not_allowed_partial(UNUSED void** state) {
     amxc_var_t* req = NULL;
     amxc_var_t* parameters = NULL;
     amxc_var_t* oparameters = NULL;
+    amxb_bus_ctx_t* bus_ctx = test_amxa_get_bus_ctx();
 
     amxc_var_init(&req_paths);
     amxc_var_init(&ret);
@@ -430,6 +386,7 @@ void test_set_multiple_optional_with_search_path_non_partial(UNUSED void** state
     amxc_var_t* req = NULL;
     amxc_var_t* parameters = NULL;
     amxc_var_t* oparameters = NULL;
+    amxb_bus_ctx_t* bus_ctx = test_amxa_get_bus_ctx();
 
     amxc_var_init(&req_paths);
     amxc_var_init(&ret);
@@ -462,6 +419,7 @@ void test_set_multiple_optional_with_search_path_partial(UNUSED void** state) {
     amxc_var_t* req = NULL;
     amxc_var_t* parameters = NULL;
     amxc_var_t* oparameters = NULL;
+    amxb_bus_ctx_t* bus_ctx = test_amxa_get_bus_ctx();
 
     amxc_var_init(&req_paths);
     amxc_var_init(&ret);

@@ -71,25 +71,21 @@
 #include <amxo/amxo.h>
 
 #include "amxa/amxa_validator.h"
+#include "amxa/amxa_merger.h"
+#include "amxa_merger_priv.h"
+#include "amxa/amxa_get.h"
 
 #include "test_amxa_get.h"
 
+#include "dummy_backend.h"
+#include "test_amxa_common.h"
+
 #define UNUSED __attribute__((unused))
 
-static amxo_parser_t parser;
-static const char* odl_root = "../reference-dm/dhcpv4_root.odl";
-static const char* odl_defaults = "dhcpv4_defaults.odl";
-static amxd_dm_t dm;
 
-static void handle_events(void) {
-    printf("Handling events ");
-    while(amxp_signal_read() == 0) {
-        printf(".");
-    }
-    printf("\n");
-}
 
 static amxc_var_t* test_invoke_get(void) {
+    amxd_dm_t* dm = test_amxa_get_dm();
     amxc_var_t* ret = NULL;
     amxc_var_t* get_resp = NULL;
     amxd_object_t* dhcpv4 = NULL;
@@ -102,37 +98,13 @@ static amxc_var_t* test_invoke_get(void) {
     amxc_var_set_type(get_resp, AMXC_VAR_ID_LIST);
     ret = amxc_var_add(amxc_htable_t, get_resp, NULL);
 
-    dhcpv4 = amxd_dm_findf(&dm, "DHCPv4.");
+    dhcpv4 = amxd_dm_findf(dm, "DHCPv4.");
     assert_non_null(dhcpv4);
     amxc_var_add_key(int32_t, &args, "depth", INT32_MAX);
     assert_int_equal(amxd_object_invoke_function(dhcpv4, "_get", &args, ret), 0);
 
     amxc_var_clean(&args);
     return get_resp;
-}
-
-int test_dm_setup(UNUSED void** state) {
-    amxd_object_t* root_obj = NULL;
-
-    amxd_dm_init(&dm);
-
-    assert_int_equal(amxo_parser_init(&parser), 0);
-
-    root_obj = amxd_dm_get_root(&dm);
-    assert_non_null(root_obj);
-
-    assert_int_equal(amxo_parser_parse_file(&parser, odl_root, root_obj), 0);
-    assert_int_equal(amxo_parser_parse_file(&parser, odl_defaults, root_obj), 0);
-
-    handle_events();
-
-    return 0;
-}
-
-int test_dm_teardown(UNUSED void** state) {
-    amxo_parser_clean(&parser);
-    amxd_dm_clean(&dm);
-    return 0;
 }
 
 void test_amxa_filter_get_resp_invalid(UNUSED void** state) {
@@ -265,6 +237,7 @@ void test_amxa_filter_get_resp_params(UNUSED void** state) {
 // Test that if all parameters are filtered from a get response, the object is also removed from the
 // response
 void test_amxa_filter_get_resp_params_all(UNUSED void** state) {
+    amxd_dm_t* dm = test_amxa_get_dm();
     amxc_var_t* ret = NULL;
     amxc_var_t* get_resp = NULL;
     amxd_object_t* target_object = NULL;
@@ -287,7 +260,7 @@ void test_amxa_filter_get_resp_params_all(UNUSED void** state) {
     amxc_var_set_type(get_resp, AMXC_VAR_ID_LIST);
     ret = amxc_var_add(amxc_htable_t, get_resp, NULL);
 
-    target_object = amxd_dm_findf(&dm, "DHCPv4.Server.Pool.1.Client.1.IPv4Address.2.");
+    target_object = amxd_dm_findf(dm, "DHCPv4.Server.Pool.1.Client.1.IPv4Address.2.");
     assert_non_null(target_object);
     amxc_var_add_key(int32_t, &args, "depth", INT32_MAX);
     assert_int_equal(amxd_object_invoke_function(target_object, "_get", &args, ret), 0);
@@ -342,4 +315,24 @@ void test_amxa_get_is_not_allowed(UNUSED void** state) {
     assert_false(amxa_is_get_allowed(&filters, requested_path));
 
     amxc_llist_clean(&filters, amxc_string_list_it_free);
+}
+
+void test_amxa_get(UNUSED void** state) {
+    amxb_bus_ctx_t* bus_ctx = test_amxa_get_bus_ctx();
+    amxc_var_t result;
+    amxc_var_init(&result);
+    amxb_get(bus_ctx, "DHCPv4.", -1, &result, 5);
+    // Check that the SentOption object is reachable with amxb_get
+    assert_int_not_equal(GETP_ARG(&result, "0.'DHCPv4.Client.4.SentOption.1.'.Alias"), 0);
+    amxa_get(bus_ctx, "DHCPv4.", "set_rules_merged.json", -1, &result, 5);
+    // Checks that the SentOption object is unreachable with amxa_get
+    assert_int_equal(GETP_ARG(&result, "0.'DHCPv4.Client.4.SentOption.1.'.Alias"), 0);
+    assert_int_equal(GETP_UINT32(&result, "0.'DHCPv4.'.ClientNumberOfEntries"), 5);
+    assert_string_equal(GETP_CHAR(&result, "0.'DHCPv4.Client.4.'.Alias"), "test-client-1");
+    amxa_get(bus_ctx, "DHCPv4.Client.[Alias == 'test-client-1'].", "set_rules_merged.json", -1, &result, 5);
+    //Check that client 1 can be found
+    assert_string_equal(GETP_CHAR(&result, "0.'DHCPv4.Client.4.'.Alias"), "test-client-1");
+    // Check that client2 is missing
+    assert_int_equal(GETP_ARG(&result, "0.'DHCPv4.Client.5.'.Alias"), 0);
+    amxc_var_clean(&result);
 }

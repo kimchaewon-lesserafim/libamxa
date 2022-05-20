@@ -61,13 +61,12 @@
 #ifndef __TEST_AMXA_GET_H__
 #define __TEST_AMXA_GET_H__
 
-int test_dm_setup(void** state);
-int test_dm_teardown(void** state);
 void test_amxa_filter_get_resp_invalid(void** state);
 void test_amxa_filter_get_resp_full(void** state);
 void test_amxa_filter_get_resp_instances(void** state);
 void test_amxa_filter_get_resp_params(void** state);
 void test_amxa_filter_get_resp_params_all(void** state);
+void test_amxa_get(void** state);
 
 void test_amxa_get_is_allowed(void** state);
 void test_amxa_get_is_not_allowed(void** state);

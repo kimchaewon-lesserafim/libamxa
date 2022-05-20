@@ -64,6 +64,7 @@
 #include <cmocka.h>
 
 #include "test_amxa_set_multiple.h"
+#include "test_amxa_common.h"
 
 int main(void) {
     const struct CMUnitTest tests[] = {

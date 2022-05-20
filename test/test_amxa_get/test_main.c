@@ -63,6 +63,7 @@
 #include <stdarg.h>
 #include <cmocka.h>
 
+#include "test_amxa_common.h"
 #include "test_amxa_get.h"
 
 int main(void) {
@@ -74,6 +75,7 @@ int main(void) {
         cmocka_unit_test(test_amxa_filter_get_resp_params_all),
         cmocka_unit_test(test_amxa_get_is_allowed),
         cmocka_unit_test(test_amxa_get_is_not_allowed),
+        cmocka_unit_test(test_amxa_get),
     };
-    return cmocka_run_group_tests(tests, test_dm_setup, test_dm_teardown);
+    return cmocka_run_group_tests(tests, test_amxa_setup, test_amxa_teardown);
 }

@@ -61,9 +61,6 @@
 #ifndef __TEST_AMXA_SET_MULTIPLE_H__
 #define __TEST_AMXA_SET_MULTIPLE_H__
 
-int test_amxa_setup(void** state);
-int test_amxa_teardown(void** state);
-
 void test_set_multiple_fails_with_invalid_input(void** state);
 void test_set_multiple_allowed_non_partial_success(void** state);
 void test_set_multiple_allowed_non_partial_failure(void** state);
