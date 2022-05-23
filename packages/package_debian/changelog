@@ -1,3 +1,11 @@
+libamxa (0.4.9) unstable; urgency=medium
+
+  * [Gitlab CI][Unit tests][valgrind] Pipeline doesn't stop when memory leaks are detected
+  * Update dependencies in .gitlab-ci.yml
+  * Issue: ambiorix/libraries/libamxa#24 Implement amxa_get
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 23 May 2022 12:11:10 +0000
+
 libamxa (0.4.8) unstable; urgency=medium
 
   * Update dependencies in .gitlab-ci.yml
