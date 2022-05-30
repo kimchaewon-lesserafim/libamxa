@@ -106,10 +106,10 @@ int amxa_get(amxb_bus_ctx_t* bus_ctx,
     when_false(allowed, exit);
 
     allowed = amxa_is_get_allowed(&filters, fixed_part);
-    when_false(allowed, exit);
+    when_false_status(allowed, exit, rv = -1);
 
     rv = amxb_get(bus_ctx, object, depth, ret, timeout);
-    when_failed(rv, exit);
+    when_false_status(allowed, exit, rv = -1);
 
     amxa_filter_get_resp(ret, &filters);
 
