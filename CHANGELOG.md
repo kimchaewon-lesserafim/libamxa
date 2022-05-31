@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.4.11 - 2022-05-31(06:43:16 +0000)
+
+### Fixes
+
+- amxa_get() should return -1 when no access rights
+
 ## Release v0.4.10 - 2022-05-30(09:20:18 +0000)
 
 ### Changes
