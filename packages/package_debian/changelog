@@ -1,3 +1,9 @@
+libamxa (0.4.12) unstable; urgency=medium
+
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Wed, 01 Jun 2022 12:57:50 +0000
+
 libamxa (0.4.11) unstable; urgency=medium
 
   * amxa_get() should return -1 when no access rights
