@@ -19,69 +19,190 @@ the available bus. This means that ACL verification is needed when
 Note that this last type of request will pass through the host system before being forwarded to the
 container.
 
-## Who is responsible for ACL verification?
+## How does ACL verification work in Ambiorix systems
 
-When USP is used, it makes sense to put the USP agent in charge of ACL verification. Any request
-incoming from an external USP controller or an untrusted controller in a container should pass
-through the USP agent. This agent will verify the role of the requesting endpoint-id and will either
-execute/forward the request or will reply with an error message that indicates invalid access.
+Access control verification within Ambiorix is based on the USP Role Based Access Control (RBAC)
+system. A process at the gateway border (typically a USP agent) will verify the role of the entity
+that wishes to interact with the gateway data model (typically a USP controller). Based on its role,
+the requestor is allowed to access or prevented from accessing certain data model elements.
 
-It is also possible that access to the gateway is requested using the web-ui, a mobile application or something else entirely.
-In these cases the USP agent is not involved, and ACL verification must be performed by the component
-which is responsible for managing the communication with the requesting party, which is why the ACL 
-verification functions are written in a library. This allows for easy reuse of these functions by
-various components.
+> Note: To simplify the syntax in the remainder of this document, we will speak of a USP agent as
+> the process that verifies ACLs and a USP controller as the requesting process. However, when the
+> gateway is accessed through the web-ui for example, ACLs must also be verified using the same
+> mechanisms as for a USP agent.
 
-> Note: For convenience this document will mainly mention the communication between a USP controller
-> and agent, but the same methodology must be usable for different processes that verify acces
-> rights at the borders.
+To validate the ACLs, a USP agent will need the following things:
 
-## How are ACLs implemented?
+- Access control lists (ACLs). 
+- This library as it contains the needed APIs for validating ACLs.
+- The acl-manager, which is responsible for merging ACL files into a single source of truth (more on this later).
 
-The TR-181 specification in combination with the USP specification give a good indication of how
-ACLs should be implemented. This is documented in the `Device.LocalAgent.ControllerTrust.` object
-and more specifically the `ControllerTrust.Role.{i}.` and `ControllerTrust.Role.{i}.Permission.{i}.`
-sub-objects. Section `14.9.2 Roles (Access Control)` of the USP specification gives more information
-on how these objects need to be implemented. Implementation of this object would be sufficient to
-have role based access control.
+### Access control lists (ACLs)
 
-The general idea is the following. Any controller has one or more roles which are listed in the
-`LocalAgent.Controller.{i}.AssignedRole` list. So this list contains references to instances in the
-`ControllerTrust.Role.{i}.` data model. The permissions of each role are described in the
-`ControllerTrust.Role.{i}.Permission.{i}.` data model.
+ACL verification within Ambiorix is implemented based on the USP RBAC system, which can be
+summarized by the `Device.LocalAgent.ControllerTrust.Role.{i}.` data model. Any USP controller will
+have one or multiple roles, which are listed in this data model. Each `Role.{i}.` object has a set
+of `Role.{i}.Permission.{i}.` elements specifying the permissions that correspond to the Role.
 
-> Note: There is also a `LocalAgent.Controller.{i}.InheritedRole` which is related to the
-> `LocalAgent.ControllerTrust.Credential.{i}.Role`, but this is not yet discussed to keep things
-> simple.
+A permission object has the following parameters to set/restrict access rights:
 
-Every `Permission` instance has a comma separated list of data model paths in the `Targets`
-parameter. This list of `Targets` can contain search paths, which makes it a bit more difficult to
-match incoming requests with these `Targets`. The `Permission` instance has 4 more parameters to
-indicate read, write, execute and notify access for `parameters`, `objects`, `instances` and
-`commands/events`. These parameters are respectively named `Param`, `Obj`, `InstantiatedObj` and
-`CommandEvent`. This is useful because you may need a rule that allows read/write access to
-`parameters`, but forbids adding or deleting instances. Because there can be an overlap in the
-objects/parameters/... specified in `Targets`, there is also an `Order` parameter to specify the
-precedence of different `Targets`. A `Permission` instance with a higher `Order` takes priority over
-an instance with a lower `Order`.
+- `Param`: permission information related to parameters.
+- `Obj`: permission information related to objects.
+- `InstantiatedObj`: permission information related to instances.
+- `CommandEvent`: permission information related to commands and events.
 
-> Note: When an entry of a Targets parameter is a Partial Path, the permissions are associated to
-> that Object and any child Object/Parameter. This is as specified in TR-181.
+Each of these parameters is a string of 4 characters "rwxn", where each character represents a
+permission ("r" for Read, "w" for Write, "x" for Execute and "n" for Notify). The string is always
+in the same order (rwxn) and the lack of a permission is signified by using a "-" character
+(e.g. "r--n" would imply read permission and permission to receive notifications for the targeted
+data model).
 
-If this was implemented as is, it would likely be sufficient to comply with the access control
-requirements, however we don't want to add a massive table of ACL entries to the data model. A
-better alternative is to keep these ACLs in separate files. So the idea is to implement the
-`ControllerTrust` data model functionality, but keep a lot of information saved in ACL files
-instead of in the data model. 
+For detailed information explaining what each character gives access to, refer to the [TR-181 data model](https://usp-data-models.broadband-forum.org/tr-181-2-15-0-usp.html#D.Device:2.Device.LocalAgent.ControllerTrust.Role.{i}.Permission.{i}.)
 
-### ACL validation steps
+Besides the permission parameters, the `Permission` object also has a `Targets` parameter to
+indicate which data model path the permissions apply to and an `Order` parameter, to handle
+overlapping `Targets`. A higher `Order` means the permissions of overlapping `Targets` will be
+overridden. This is mainly important when using search paths in the `Targets`.
 
-To be able to efficiently validate access control, the validation process is split up into multiple
-steps:
+The Ambiorix ACL system reuses the parameters of this Permission object for specifying the various
+permissions, however, instead of dumping all that information in the data model, ACL files in JSON
+format are used.
 
-- Collecting access rules and merging them together
-- Resolving search paths
-- Validating access rights
+Take a look at the section about [Roles (Access Control)](https://usp.technology/specification/08-index-auth.html#sec:roles-access-control) in the USP specification for more information about RBAC.
+
+#### ACL examples
+
+An ACL file will have the following format:
+
+```json
+{
+    "Path.To.Data.Model.": {
+        "Order": 1,
+        "Param": "rwxn",
+        "Obj": "rwxn",
+        "InstantiatedObj": "rwxn",
+        "CommandEvent": "rwxn"
+    }
+}
+```
+
+It is important to note that by default no permissions are granted. Each permission explicitly needs
+to be set with one of the `rwxn` strings. Note that the following 2 ACL files give the exact same
+permissions:
+
+```json
+{
+    "Path.To.Data.Model.": {
+        "Order": 1,
+        "Param": "----",
+        "Obj": "rwxn",
+        "InstantiatedObj": "rwxn",
+        "CommandEvent": "rwxn"
+    }
+}
+```
+```json
+{
+    "Path.To.Data.Model.": {
+        "Order": 1,
+        "Obj": "rwxn",
+        "InstantiatedObj": "rwxn",
+        "CommandEvent": "rwxn"
+    }
+}
+```
+
+In the first file, all parameter access is disabled by using dashes `-` for each character in the
+`Param` string. In the second file, the entire `Param` section is missing, which also implies no
+parameter access is granted for the user.
+
+Also note that when permissions are granted for a root object, users with the role to which the
+permissions apply will have access to everything under the root object. For example:
+
+```json
+{
+    "Device.IP.": {
+        "Order": 1,
+        "Param": "rwxn",
+        "Obj": "rwxn",
+        "InstantiatedObj": "rwxn",
+        "CommandEvent": "rwxn"
+    }
+}
+```
+
+will give access to everything under the `Device.IP.` object (as specified in TR-181). There is no
+need to add separate rules for granting access to sub-objects. It is of course possible to further
+restrict access to certain sub-objects by adding an extra rule:
+
+```json
+{
+    "Device.IP.": {
+        "Order": 1,
+        "Param": "rwxn",
+        "Obj": "rwxn",
+        "InstantiatedObj": "rwxn",
+        "CommandEvent": "rwxn"
+    },
+    "Device.IP.Interface.": {
+        "Order": 2,
+        "Param": "r---",
+        "Obj": "r---",
+        "InstantiatedObj": "r---",
+        "CommandEvent": "r---"
+    }
+}
+```
+
+Note that the second rule has a higher order, so it will take precedence over the first rule. If the
+orders were swapped, the second rule would have no effect (think about this).
+
+ACL rules can also be written with USP search paths:
+
+```json
+{
+    "Device.IP.": {
+        "Order": 1,
+        "Param": "rwxn",
+        "Obj": "rwxn",
+        "InstantiatedObj": "rwxn",
+        "CommandEvent": "rwxn"
+    },
+    "Device.IP.Interface.[Alias == 'data'].": {
+        "Order": 2,
+        "Param": "r---",
+        "Obj": "r---",
+        "InstantiatedObj": "r---",
+        "CommandEvent": "r---"
+    }
+}
+```
+
+Finally note that the above 2 rules could be written in a single ACL file or in 2 separate ACL
+files. The `acl-manager` will make sure they are merged together.
+
+#### Storage location of ACL files for different roles
+
+Now that you understand what ACL files look like, it is important to know how they can be applied
+to the different roles. By default 4 roles will be defined:
+
+- An "admin" role: it must be possible to do everything the UI is capable of
+- A "guest" role: currently defined to have only read access.
+- An "operator" role: this role must be able to do everything
+- An "untrusted" role: it must be able to log in (and display some very generic information)"
+
+All ACL files for a role need to be installed in the `/etc/acl/<role>/` directory. The `acl-manager`
+will make sure the files are merged together to a single file per role for easy verification of
+access rights. More on this in the next section.
+
+### The acl-manager
+
+As explained above, ACL files can contain rules with overlapping targets, different orders,
+search paths and can be written in one or multiple files. That's why there is a need for an
+`acl-manager`. The `acl-manager` is responsible for reading all ACL files that belong to a certain
+role and merging them together to a single "master" ACL file. This "master" ACL file will serve as
+the single source of truth for handling ACL verification and must be used by the USP agent (or other
+processes at the gateway borders).
 
 #### Collecting access rules and merging them together
 
@@ -90,17 +211,20 @@ Access rules can generally be defined in 2 ways:
 - By adding them to ACL files
 - By adding instances to the `Device.LocalAgent.ControllerTrust.Role.{i}.Permission.{i}.` data model
 
-At boot time a set of ACL files will be present in a specific folder and some default values could
-be read in for the `ControllerTrust` data model. At any time, these rules can be updated by adding
-extra ACL files or new rules to the data model. 
+On startup the `acl-manager` will copy all files from `/etc/acl/` to `/cfg/etc/acl/`, which is
+guaranteed to be a writable directory on the devices we use. It will merge files together to a
+single file in `/cfg/etc/acl/merged/<role>.json`, which can be used to verify access rights for the
+role.
+
+At any time, these rules can be updated by adding extra ACL files or new instances in the
+`ControllerTrust` data model.
 
 Whenever something changes, the correct access rights need to be recalculated because these changes
-could override any of the existing rules. Therefore, there needs to be a master ACL file for each
-role that contains all the current rules for that role. The goal of this master ACL file is to have
-a file with rules, which can easily be evaluated whenever a request arrives. Instead of collecting
-and merging the access rules every time a request arrives, it is only done once at boot time and
-only repeated if something changes. This simplifies ACL verification to a simple look-up in a file
-(after search paths have been resolved).
+could override any of the existing rules. Therefore, the `acl-manager` will monitor the acl
+directories and recalculate the master acl file for a role every time a file is changed, added or
+removed. Instead of collecting and merging the access rules every time a request arrives, it is only
+done once at boot time and only repeated if something changes. This simplifies ACL verification to a
+simple look-up in a file (after search paths have been resolved).
 
 #### Resolving search paths
 
@@ -117,28 +241,31 @@ search paths, they will only be resolved for paths starting from a root path. In
 a request arrives for `Device.WiFi.` or one of its child objects, then search paths will only be
 resolved if they start with `Device.WiFi.`.
 
-#### Validating access rights
+Some extra information about the `acl-manager` can be found in its [README.md file](https://gitlab.com/prpl-foundation/components/ambiorix/applications/acl-manager/-/blob/main/README.md).
 
-After the possible search paths have been resolved, the validation process will consist of a simple
-lookup of the requested path. Depending on the type of request, a different response can be given.
-For an `Add`, `Delete`, `Set`, `GetInstances` and `Operate` the response could be a boolean value
-`true` or `false` to indicate whether the operation is allowed. For a `Get` or `GetSupportedDM`
-message things are a bit more complicated, because there could be limited permissions. Using the
-same example as above, a controller might only have read permissions on enabled radios (dummy use
-case). Then the response to a Get request for `Device.WiFi.Radio.` can only contain information
-about enabled radios. This means part of the response will need to be filtered before sending
-anything back to the requesting controller.
+### The libamxa APIs
 
-For a `Get` message there is an additional requirement. Searching for instances using wildcards or
-search paths is only allowed if the controller has the correct access rights. These access rights
-are granted by setting the `r` flag in the `InstantiatedObj` parameter of the ACLs. If a `Get`
-request containing a search path arrives, the first thing that is checked is whether this flag is
-set for the provided path.
+`libamxa` has been written to make it easy for several border control processes to validate ACLs
+using the same ACL files and APIs. Verifying the access rights requires several steps. In this
+section the different steps will be explained and the required APIs that are needed will be
+discussed.
 
-### USP permission mapping to bitmask
+- Reading the acls can be done with [amxa_parse_files](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxa/-/blob/main_v0.4.12/include/amxa/amxa_merger.h#L94). This function will return a variant of type hash table with the information of the master ACL file.
+- The ACLs can contain search paths and these need to be resolved whenever a data model operation is done. We are dealing with dynamic data models, so these search paths can resolve to different objects at different moments in time. Resolving search paths can be done with the function [amxa_resolve_search_paths](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxa/-/blob/main_v0.4.12/include/amxa/amxa_resolver.h#L106).
+- The next step is figuring out which data models the current role has access to. This depends on the operation that needs to be executed (get/set/...). `libamxa` provides a function [amxa_get_filters](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxa/-/blob/main_v0.4.12/include/amxa/amxa_validator.h#L131) to get a list of objects that need to be filtered from a request or response. It takes a `bitmask` as input argument which is different for the available operations. For a `get` operation it would be `AMXA_PERMIT_GET`. A full list of bitmasks will be provided in a table below.
+- In case of a `get` operation, you also need to check if you are allowed to use search paths, which can be done with [amxa_is_search_path_allowed](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxa/-/blob/main_v0.4.12/include/amxa/amxa_validator.h#L105). For some reason, you don't need to check this for the other operations.
+- Based on the retrieved filters you need to check whether the operation is allowed. For a `get` this can be done with [amxa_is_get_allowed](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxa/-/blob/main_v0.4.12/include/amxa/amxa_validator.h#L192).
+- If the operation is allowed, you can invoke it with the right `amxb` call, for example is `amxb_get`.
+- In case of a `get` or `get_supported` operation, you also need to filter the output, because it is possible that you had access to certain parameters, but not to others. The ones you don't have access to need to be filtered out with [amxa_filter_get_resp](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxa/-/blob/main_v0.4.12/include/amxa/amxa_validator.h#L153). This is the last step of the ACL verification process, so the remaining output (or error) can be forwarded to the requestor.
 
-In obuspa, all permissions listed in the `Permission.{i}.` data model are mapped to bits in a
-bitmask. The bits in the bitmask are defined as follows:
+Note that we are working on streamlining this process. For a `get` and `set` operation, there already exist API functions to do all of the above steps for you.
+
+- [amxa_get](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxa/-/blob/main_v0.4.12/include/amxa/amxa_get.h#L136)
+- [amxa_set_multiple](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxa/-/blob/main_v0.4.12/include/amxa/amxa_set.h#L103)
+
+The other operators will hopefully have similar functions in the near future.
+
+The use of the aforementioned bitmask is inspired by the code in obuspa. The following bitmasks are defined.
 
 ```C
 //------------------------------------------------------------------------------
@@ -187,67 +314,20 @@ The following table shows which bits are enabled by the `Param`, `Obj`, `Instant
 |                  | x    | AMXA_PERMIT_OPER               |
 |                  | w    | AMXA_PERMIT_SUBS_EVT_OPER_COMP |
 
-This bitmask is reused here to quickly check if a certain bit is set.
+Note that some characters in the `rwxn` string don't have any use. This is because it doesn't make
+sense to execute a parameter for example.
 
-## ACLs in JSON format
-
-ACL files will be written in JSON format and with the following elements:
-
-```json
-{
-    "Data.Model.Path.": {
-        "Order": <int>,
-        "Param": "rwxn",
-        "Obj": "rwxn",
-        "InstantiatedObj": "rwxn",
-        "CommandEvent": "rwxn",
-    },
-    ...
-}
-```
-
-The meaning of each permission element is as explained above. When no permissions are granted for a
-certain element, the corresponding character needs to be replaced by a dash `-`. The order will work
-just like the `Device.LocalAgent.ControllerTrust.Role.{i}.Permission.{i}.Order` parameter. A higher
-order has precedence over a lower order.
-
-> IMPORTANT
-> 
-> It is very important that all permissions at a certain object level in the hierarchy are mentioned
-> explicitly in the ACL rules. If rules for a certain type of object path are missing, it is assumed
-> that the controller has no permissions for these data model paths.
-> To clarify, consider the following ACL file:
-
-```json
-{
-    "DHCPv4.": {
-        "Order": 1,
-        "Param": "rwxn",
-        "Obj": "rwxn",
-        "InstantiatedObj": "rwxn",
-        "CommandEvent": "rwxn"
-    },
-    "DHCPv4.Server.": {
-        "Order": 2,
-        "Param": "r---",
-    }
-}
-```
-
-One could think that the second rule in this file only restricts parameter access for the
-`DHCPv4.Server.` object, but because there is no information presented about `Obj`,
-`InstantiatedObj` and `CommandEvent` paths, it is assumed that no permissions are granted for these
-paths from this level onwards (i.e. for all deeper levels as well). If permissions are granted, they
-need to be mentioned explicitly. When permission information is missing, it is assumed that no
-permissions are granted.
+## Additional information
 
 ### ACL rules for Get Supported Data Model messages (GSDM)
+
+TODO: Update GSDM validation now that it is possible to invoke a GSDM request on an instance path.
 
 The `r` flag used in `Param`, `Obj` and `CommandEvent` permissions indicates whether meta-data can
 be read from parameters, objects, commands and events using GSDM messages. Note that the target
 paths for these rules work a bit different than for the other operations. It does not make sense to
 restrict GSDM access when the target path is an instance or wildcard, because it is not possible to
-execute a GSDM operation on these types of paths (in the current version of the USP specification).
+execute a GSDM operation on these types of paths (in version 1.1 of the USP specification).
 
 Consider the following example:
 
@@ -315,27 +395,24 @@ Interesting note from USP-542:
 
 It is possible to add ACL files in the component repository. This gives the implementor of the
 component the ability to define which roles are allowed to access its data model. During
-installation, they can then be installed in a designated directory such as `/etc/acl`. The
-permissions of this directory should be limited at runtime. Only a process with sufficient system
-access rights is able to add or remove ACL files from this directory. This is needed to ensure
-untrusted processes can't override the ACL files.
+installation, they can then be installed in a designated directory which should be `/etc/acl` by
+default. The permissions of this directory should be limited at runtime. Only the `acl-manager` is
+supposed to have read access to this directory such that is can copy the files to `/cfg/etc/acl`
+which can be updated at runtime. This directory should also have restricted access rights.
 
-It is also possible to define all or a subset of ACL files at config level. It does not many how
+It is also possible to define all or a subset of ACL files at config level. It does not matter how
 many files there are as long as they are written in the correct format.
 
 At run time it is also possible to override or extend ACL rules by using the
-`LocalAgent.ControllerTrust.` data model directly.
+`LocalAgent.ControllerTrust.` data model directly. Permissions that are added to this data model
+will result in extra ACL files in `/cfg/etc/acl/<role>`, which will be picked up by the
+`acl-manager`.
 
-### Installation of ACL files by reduced agents
+### Installation of ACL files by USP Services
 
-Some parts of the data model will be provided by reduced agents in the cloud or in a container.
-These reduced agents need to be able to publish their ACLs so that the components which are responsible for ACL verification can accomplish their task. This could be accomplished in either of two ways:
+Some parts of the data model will be provided by USP Services in the cloud or in a container.
+These USP Services need to be able to publish their ACLs to restrict access rights to the data
+models they provide. This could be accomplished in either of two ways:
 
-- the reduced agent pushes its ACL files to the designated directory; or
-
-- the reduced agent is permitted to update the 
-`Device.LocalAgent.ControllerTrust.Role.{i}.Permission.{i}.` data model with permissions for their
-data model.
-
-In both cases some sort of validation is needed to ensure that the reduced agent is only able to update
-rules for its own registered data model. Further work is needed in this area.
+- the LCM agent pushes the USP Service's ACL files to the designated directory; or
+- the LCM agent updates the `Device.LocalAgent.ControllerTrust.Role.{i}.Permission.{i}.` data model with permissions for the USP Service's data model.

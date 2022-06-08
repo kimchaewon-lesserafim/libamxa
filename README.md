@@ -17,7 +17,8 @@ Note that this last type of request will pass through the host system before bei
 container.
 
 This library can be used to read and combine ACL files written in JSON format and to retrieve a list
-of objects that need to be filtered out of responses to requests.
+of objects that need to be filtered out of responses to requests. For more info on how to use the
+library, refer to the [acl.md file](doc/acl.md).
 
 ## Building, installing and testing
 
