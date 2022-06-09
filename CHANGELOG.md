@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.4.13 - 2022-06-09(08:38:44 +0000)
+
+### Other
+
+- [ACL manager] Update documentation for the acl manager in confluence
+
 ## Release v0.4.12 - 2022-06-01(12:57:50 +0000)
 
 ### Changes
