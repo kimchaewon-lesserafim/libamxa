@@ -201,22 +201,16 @@ exit:
 static void amxa_filter_response_params(amxc_var_t* entry,
                                         const char* object_path,
                                         amxc_llist_t* filters) {
-    amxc_string_t full_path;
-    amxc_string_init(&full_path, 0);
-
     amxc_var_for_each(param, entry) {
         const char* param_name = amxc_var_key(param);
-        bool remove = false;
-        amxc_string_setf(&full_path, "%s%s", object_path, param_name);
+        bool allowed = false;
 
-        remove = starts_with_path(amxc_string_get(&full_path, 0), filters);
-        if(remove) {
+        allowed = amxa_is_get_param_allowed(object_path, param_name, filters);
+        if(!allowed) {
             amxc_htable_it_take(&param->hit);
             amxc_var_delete(&param);
         }
-        amxc_string_reset(&full_path);
     }
-    amxc_string_clean(&full_path);
 }
 
 static int amxa_filter_gsdm_params(const char* requested_path,
@@ -628,6 +622,25 @@ bool amxa_is_get_allowed(amxc_llist_t* filters, const char* requested_path) {
     allowed = true;
 exit:
     return allowed;
+}
+
+bool amxa_is_get_param_allowed(const char* object, const char* param, amxc_llist_t* filters) {
+    bool ret = true;
+    amxc_string_t full_path;
+
+    amxc_string_init(&full_path, 0);
+
+    when_str_empty(object, exit);
+    when_str_empty(param, exit);
+    when_null(filters, exit);
+
+    amxc_string_setf(&full_path, "%s%s", object, param);
+
+    ret = starts_with_path(amxc_string_get(&full_path, 0), filters);
+
+exit:
+    amxc_string_clean(&full_path);
+    return !ret;
 }
 
 int amxa_filter_get_supported_resp(const char* requested_path,

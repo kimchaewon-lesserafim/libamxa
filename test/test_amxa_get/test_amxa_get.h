@@ -70,5 +70,6 @@ void test_amxa_get(void** state);
 
 void test_amxa_get_is_allowed(void** state);
 void test_amxa_get_is_not_allowed(void** state);
+void test_amxa_is_get_param_allowed(void** state);
 
 #endif // __TEST_AMXA_GET_H__

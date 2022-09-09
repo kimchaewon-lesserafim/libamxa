@@ -72,6 +72,16 @@ extern "C"
 #include <amxb/amxb.h>
 
 /**
+   @file
+   @brief
+   Functions related to the get operation
+ */
+
+/**
+   @defgroup amxa_get Get validation functions
+ */
+
+/**
    @ingroup amxa_get
    @brief
    Amxb_get with acl verification.

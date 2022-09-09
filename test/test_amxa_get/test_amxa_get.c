@@ -336,3 +336,27 @@ void test_amxa_get(UNUSED void** state) {
     assert_int_equal(GETP_ARG(&result, "0.'DHCPv4.Client.5.'.Alias"), 0);
     amxc_var_clean(&result);
 }
+
+void test_amxa_is_get_param_allowed(UNUSED void** state) {
+    amxc_llist_t filters;
+    amxc_string_t new_filter;
+    const char* object = "DHCPv4.Client.1.";
+    const char* param_allowed = "Enable";
+    const char* param_forbidden = "Password";
+
+    amxc_llist_init(&filters);
+    amxc_string_init(&new_filter, 0);
+    amxc_string_setf(&new_filter, "%s%s", object, param_forbidden);
+    amxc_llist_append(&filters, &new_filter.it);
+
+    assert_false(amxa_is_get_param_allowed(NULL, NULL, NULL));
+    assert_false(amxa_is_get_param_allowed("", NULL, NULL));
+    assert_false(amxa_is_get_param_allowed(object, NULL, NULL));
+    assert_false(amxa_is_get_param_allowed(object, "", NULL));
+    assert_false(amxa_is_get_param_allowed(object, param_forbidden, NULL));
+    assert_false(amxa_is_get_param_allowed(object, param_forbidden, &filters));
+    assert_true(amxa_is_get_param_allowed(object, param_allowed, &filters));
+
+    amxc_string_clean(&new_filter);
+    amxc_llist_clean(&filters, NULL);
+}

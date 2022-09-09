@@ -194,6 +194,22 @@ bool amxa_is_get_allowed(amxc_llist_t* filters, const char* requested_path);
 /**
    @ingroup amxa_validator
    @brief
+   Validates whether the requester is allowed to get the parameter.
+
+   Uses the resulting filters from @ref amxa_get_filters to validate whether a requester has
+   access to read a parameter value under an object. If the requester does not have access, the
+   parameter must not be returned.
+
+   @param object object path that contains the parameter
+   @param param the parameter name
+   @param filters list of filters obtained with @ref amxa_get_filters
+   @return true if the get is allowed for the parameter, false if it is not allowed
+ */
+bool amxa_is_get_param_allowed(const char* object, const char* param, amxc_llist_t* filters);
+
+/**
+   @ingroup amxa_validator
+   @brief
    Validates whether an add request for a given requested path is allowed.
 
    Validates whether the @ref AMXA_PERMIT_ADD bit is set/missing for the requested_path (or a parent
