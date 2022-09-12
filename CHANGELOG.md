@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.5.0 - 2022-09-12(07:52:54 +0000)
+
+### New
+
+- Add public function to check if getting a parameter is allowed
+
 ## Release v0.4.25 - 2022-08-29(08:32:00 +0000)
 
 ### Changes
