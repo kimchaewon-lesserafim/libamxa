@@ -61,12 +61,24 @@
 #include <fcntl.h>
 #include <string.h>
 #include <yajl/yajl_gen.h>
+#include <grp.h>
+#include <pwd.h>
 
 #include <amxc/amxc.h>
 #include <amxc/amxc_macros.h>
 #include <amxj/amxj_variant.h>
 
-#include "amxa_utils.h"
+#include "amxa_utils_priv.h"
+#include "amxa/amxa_utils.h"
+#include "amxa/amxa_permissions.h"
+
+static struct group* amxa_group = NULL;
+static struct passwd* amxa_pwd = NULL;
+
+CONSTRUCTOR static void amxa_utils_get_owner_and_group(void) {
+    amxa_group = getgrnam(AMXA_GROUP);
+    amxa_pwd = getpwnam(AMXA_OWNER);
+}
 
 void branch_add_bitmask(amxc_var_t* current_branch, uint32_t bitmask) {
     amxc_string_t string_mask;
@@ -92,4 +104,14 @@ char* path_remove_dot(const char* path) {
         result = strdup(path);
     }
     return result;
+}
+
+/****************** End of private functions ******************/
+
+unsigned int amxa_utils_get_owner_uid(void) {
+    return amxa_pwd == NULL ? 0 : amxa_pwd->pw_uid;
+}
+
+unsigned int amxa_utils_get_group_gid(void) {
+    return amxa_group == NULL ? 0 : amxa_group->gr_gid;
 }

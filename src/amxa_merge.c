@@ -76,7 +76,8 @@
 #include "amxa/amxa_merger.h"
 
 #include "amxa_merger_priv.h"
-#include "amxa_utils.h"
+#include "amxa_utils_priv.h"
+#include "amxa/amxa_utils.h"
 #include "amxa/amxa_permissions.h"
 
 // Get bitmask from Param, Obj, InstantiatedObj and CommandEvent
@@ -238,10 +239,12 @@ static void write_merged_rules(amxc_var_t* tree, const char* dest_file) {
 
     amxj_writer_new(&writer, tree);
 
-    fd = open(dest_file, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    fd = open(dest_file, O_WRONLY | O_CREAT | O_TRUNC, AMXA_FILE_PERMISSIONS);
     when_true(fd < 0, exit);
 
     amxj_write(writer, fd);
+
+    chown(dest_file, amxa_utils_get_owner_uid(), amxa_utils_get_group_gid());
 
 exit:
     amxj_writer_delete(&writer);

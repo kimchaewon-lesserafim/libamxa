@@ -73,7 +73,7 @@
 #include "amxa/amxa_merger.h"
 #include "amxa/amxa_resolver.h"
 
-#include "amxa_utils.h"
+#include "amxa_utils_priv.h"
 #include "amxa/amxa_get.h"
 
 int amxa_get(amxb_bus_ctx_t* bus_ctx,

@@ -79,6 +79,38 @@ extern "C"
    @ingroup amxa_permissions
 
    @brief
+   Default permissions that should be set on acl directories
+ */
+#define AMXA_DIR_PERMISSIONS 0740
+
+/**
+   @ingroup amxa_permissions
+
+   @brief
+   Default permissions that should be set on acl files
+ */
+#define AMXA_FILE_PERMISSIONS 0640
+
+/**
+   @ingroup amxa_permissions
+
+   @brief
+   Linux owner of acl files and directories
+ */
+#define AMXA_OWNER "root"
+
+/**
+   @ingroup amxa_permissions
+
+   @brief
+   Linux group for acl files and directories
+ */
+#define AMXA_GROUP "acl"
+
+/**
+   @ingroup amxa_permissions
+
+   @brief
    Grants the capability to read the value of the Parameter via Get and read the meta-information of
    the Parameter via GetSupportedDM.
  */

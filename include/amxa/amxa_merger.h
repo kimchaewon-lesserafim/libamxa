@@ -67,7 +67,6 @@ extern "C"
 
 #include <amxc/amxc.h>
 
-
 /**
    @file
    @brief

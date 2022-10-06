@@ -70,7 +70,7 @@
 #include "amxa/amxa_permissions.h"
 #include "amxa/amxa_validator.h"
 
-#include "amxa_utils.h"
+#include "amxa_utils_priv.h"
 
 typedef struct _event_mapper {
     const char* notification_type;

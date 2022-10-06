@@ -74,7 +74,7 @@
 #include "amxa/amxa_resolver.h"
 #include "amxa/amxa_merger.h"
 
-#include "amxa_utils.h"
+#include "amxa_utils_priv.h"
 
 // Add new rule in case resolved search path resulted in a new rule
 static void add_new_rule(amxc_var_t* new_rule,
