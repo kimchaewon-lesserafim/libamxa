@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.6.0 - 2022-10-06(19:31:02 +0000)
+
+### New
+
+- [ACLManager] Create ACL user to handle secure acl checking
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v0.5.5 - 2022-10-05(19:24:09 +0000)
 
 ### Changes
