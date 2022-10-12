@@ -1,8 +1,8 @@
 variables:
-  TEST_DEPS: libamxo=2.0.31
+  TEST_DEPS: libamxo=2.0.32
   DOC_GEN_CMD: "make doc"
   BUILD_TARGET: libamxa
-  BUILD_DEPS: libamxc=1.8.0 libamxj=0.3.46 libamxd=3.6.22 libamxb=4.2.25
+  BUILD_DEPS: libamxc=1.8.0 libamxj=0.3.46 libamxd=4.0.0 libamxb=4.2.26
 
 include:
   - remote: 'https://gitlab.com/soft.at.home/ci/gitlab-ci/raw/main/ambiorix-default-pipeline.yml'
