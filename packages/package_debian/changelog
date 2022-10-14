@@ -1,3 +1,8 @@
+libamxa (0.6.2) unstable; urgency=medium
+
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 14 Oct 2022 11:48:38 +0000
+
 libamxa (0.6.1) unstable; urgency=medium
 
   * Update dependencies in .gitlab-ci.yml
