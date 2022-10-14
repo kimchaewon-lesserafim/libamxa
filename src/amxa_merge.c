@@ -244,7 +244,7 @@ static void write_merged_rules(amxc_var_t* tree, const char* dest_file) {
 
     amxj_write(writer, fd);
 
-    chown(dest_file, amxa_utils_get_owner_uid(), amxa_utils_get_group_gid());
+    when_failed(chown(dest_file, amxa_utils_get_owner_uid(), amxa_utils_get_group_gid()), exit);
 
 exit:
     amxj_writer_delete(&writer);
