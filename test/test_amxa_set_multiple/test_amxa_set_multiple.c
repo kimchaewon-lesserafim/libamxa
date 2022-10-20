@@ -133,13 +133,15 @@ void test_set_multiple_allowed_non_partial_success(UNUSED void** state) {
     amxc_var_init(&req_paths);
     amxc_var_init(&ret);
 
-    amxc_var_set_type(&req_paths, AMXC_VAR_ID_HTABLE);
-    req = amxc_var_add_key(amxc_htable_t, &req_paths, "DHCPv4.Client.1.", NULL);
+    amxc_var_set_type(&req_paths, AMXC_VAR_ID_LIST);
+    req = amxc_var_add(amxc_htable_t, &req_paths, NULL);
+    amxc_var_add_key(cstring_t, req, "path", "DHCPv4.Client.1.");
     parameters = amxc_var_add_key(amxc_htable_t, req, "parameters", NULL);
     amxc_var_add_key(bool, parameters, "Enable", true);
     amxc_var_add_key(cstring_t, parameters, "Interface", "test");
 
-    req = amxc_var_add_key(amxc_htable_t, &req_paths, "DHCPv4.Relay.Forwarding.*.", NULL);
+    req = amxc_var_add(amxc_htable_t, &req_paths, NULL);
+    amxc_var_add_key(cstring_t, req, "path", "DHCPv4.Relay.Forwarding.*.");
     parameters = amxc_var_add_key(amxc_htable_t, req, "parameters", NULL);
     amxc_var_add_key(bool, parameters, "Enable", true);
     amxc_var_add_key(cstring_t, parameters, "Interface", "test");
@@ -164,13 +166,15 @@ void test_set_multiple_allowed_non_partial_failure(UNUSED void** state) {
     amxc_var_init(&req_paths);
     amxc_var_init(&ret);
 
-    amxc_var_set_type(&req_paths, AMXC_VAR_ID_HTABLE);
-    req = amxc_var_add_key(amxc_htable_t, &req_paths, "DHCPv4.Client.1.", NULL);
+    amxc_var_set_type(&req_paths, AMXC_VAR_ID_LIST);
+    req = amxc_var_add(amxc_htable_t, &req_paths, NULL);
+    amxc_var_add_key(cstring_t, req, "path", "DHCPv4.Client.1.");
     parameters = amxc_var_add_key(amxc_htable_t, req, "parameters", NULL);
     amxc_var_add_key(bool, parameters, "Enable", true);
     amxc_var_add_key(cstring_t, parameters, "Interface", "test");
 
-    req = amxc_var_add_key(amxc_htable_t, &req_paths, "DHCPv4.Relay.Forwarding.*.", NULL);
+    req = amxc_var_add(amxc_htable_t, &req_paths, NULL);
+    amxc_var_add_key(cstring_t, req, "path", "DHCPv4.Relay.Forwarding.*.");
     parameters = amxc_var_add_key(amxc_htable_t, req, "parameters", NULL);
     amxc_var_add_key(bool, parameters, "Enable", true);
     amxc_var_add_key(cstring_t, parameters, "Status", "test");
@@ -195,13 +199,15 @@ void test_set_multiple_allowed_partial_failure(UNUSED void** state) {
     amxc_var_init(&req_paths);
     amxc_var_init(&ret);
 
-    amxc_var_set_type(&req_paths, AMXC_VAR_ID_HTABLE);
-    req = amxc_var_add_key(amxc_htable_t, &req_paths, "DHCPv4.Client.1.", NULL);
+    amxc_var_set_type(&req_paths, AMXC_VAR_ID_LIST);
+    req = amxc_var_add(amxc_htable_t, &req_paths, NULL);
+    amxc_var_add_key(cstring_t, req, "path", "DHCPv4.Client.1.");
     parameters = amxc_var_add_key(amxc_htable_t, req, "parameters", NULL);
     amxc_var_add_key(bool, parameters, "Enable", true);
     amxc_var_add_key(cstring_t, parameters, "Interface", "test");
 
-    req = amxc_var_add_key(amxc_htable_t, &req_paths, "DHCPv4.Relay.Forwarding.*.", NULL);
+    req = amxc_var_add(amxc_htable_t, &req_paths, NULL);
+    amxc_var_add_key(cstring_t, req, "path", "DHCPv4.Relay.Forwarding.*.");
     parameters = amxc_var_add_key(amxc_htable_t, req, "parameters", NULL);
     amxc_var_add_key(bool, parameters, "Enable", true);
     amxc_var_add_key(cstring_t, parameters, "Status", "test");
@@ -227,13 +233,15 @@ void test_set_multiple_required_not_allowed_non_partial(UNUSED void** state) {
     amxc_var_init(&req_paths);
     amxc_var_init(&ret);
 
-    amxc_var_set_type(&req_paths, AMXC_VAR_ID_HTABLE);
-    req = amxc_var_add_key(amxc_htable_t, &req_paths, "DHCPv4.Client.1.SentOption.1.", NULL);
+    amxc_var_set_type(&req_paths, AMXC_VAR_ID_LIST);
+    req = amxc_var_add(amxc_htable_t, &req_paths, NULL);
+    amxc_var_add_key(cstring_t, req, "path", "DHCPv4.Client.1.SentOption.1.");
     parameters = amxc_var_add_key(amxc_htable_t, req, "parameters", NULL);
     amxc_var_add_key(bool, parameters, "Enable", true);
     amxc_var_add_key(cstring_t, parameters, "Value", "test");
 
-    req = amxc_var_add_key(amxc_htable_t, &req_paths, "DHCPv4.Relay.Forwarding.*.", NULL);
+    req = amxc_var_add(amxc_htable_t, &req_paths, NULL);
+    amxc_var_add_key(cstring_t, req, "path", "DHCPv4.Relay.Forwarding.*.");
     parameters = amxc_var_add_key(amxc_htable_t, req, "parameters", NULL);
     amxc_var_add_key(bool, parameters, "Enable", true);
     amxc_var_add_key(cstring_t, parameters, "Status", "test");
@@ -259,13 +267,15 @@ void test_set_multiple_required_not_allowed_partial(UNUSED void** state) {
     amxc_var_init(&req_paths);
     amxc_var_init(&ret);
 
-    amxc_var_set_type(&req_paths, AMXC_VAR_ID_HTABLE);
-    req = amxc_var_add_key(amxc_htable_t, &req_paths, "DHCPv4.Client.1.SentOption.1.", NULL);
+    amxc_var_set_type(&req_paths, AMXC_VAR_ID_LIST);
+    req = amxc_var_add(amxc_htable_t, &req_paths, NULL);
+    amxc_var_add_key(cstring_t, req, "path", "DHCPv4.Client.1.SentOption.1.");
     parameters = amxc_var_add_key(amxc_htable_t, req, "parameters", NULL);
     amxc_var_add_key(bool, parameters, "Enable", true);
     amxc_var_add_key(cstring_t, parameters, "Value", "test");
 
-    req = amxc_var_add_key(amxc_htable_t, &req_paths, "DHCPv4.Relay.Forwarding.*.", NULL);
+    req = amxc_var_add(amxc_htable_t, &req_paths, NULL);
+    amxc_var_add_key(cstring_t, req, "path", "DHCPv4.Relay.Forwarding.*.");
     parameters = amxc_var_add_key(amxc_htable_t, req, "parameters", NULL);
     amxc_var_add_key(bool, parameters, "Enable", true);
     amxc_var_add_key(cstring_t, parameters, "Status", "test");
@@ -294,12 +304,14 @@ void test_set_multiple_optional_allowed_non_partial(UNUSED void** state) {
     amxc_var_init(&req_paths);
     amxc_var_init(&ret);
 
-    amxc_var_set_type(&req_paths, AMXC_VAR_ID_HTABLE);
-    req = amxc_var_add_key(amxc_htable_t, &req_paths, "DHCPv4.Client.1.SentOption.1.", NULL);
+    amxc_var_set_type(&req_paths, AMXC_VAR_ID_LIST);
+    req = amxc_var_add(amxc_htable_t, &req_paths, NULL);
+    amxc_var_add_key(cstring_t, req, "path", "DHCPv4.Client.1.SentOption.1.");
     oparameters = amxc_var_add_key(amxc_htable_t, req, "oparameters", NULL);
     amxc_var_add_key(uint32_t, oparameters, "Tag", 123);
 
-    req = amxc_var_add_key(amxc_htable_t, &req_paths, "DHCPv4.Relay.Forwarding.*.", NULL);
+    req = amxc_var_add(amxc_htable_t, &req_paths, NULL);
+    amxc_var_add_key(cstring_t, req, "path", "DHCPv4.Relay.Forwarding.*.");
     parameters = amxc_var_add_key(amxc_htable_t, req, "parameters", NULL);
     amxc_var_add_key(bool, parameters, "Enable", true);
     amxc_var_add_key(cstring_t, parameters, "Interface", "test");
@@ -325,13 +337,15 @@ void test_set_multiple_optional_not_allowed_non_partial(UNUSED void** state) {
     amxc_var_init(&req_paths);
     amxc_var_init(&ret);
 
-    amxc_var_set_type(&req_paths, AMXC_VAR_ID_HTABLE);
-    req = amxc_var_add_key(amxc_htable_t, &req_paths, "DHCPv4.Client.1.SentOption.1.", NULL);
+    amxc_var_set_type(&req_paths, AMXC_VAR_ID_LIST);
+    req = amxc_var_add(amxc_htable_t, &req_paths, NULL);
+    amxc_var_add_key(cstring_t, req, "path", "DHCPv4.Client.1.SentOption.1.");
     oparameters = amxc_var_add_key(amxc_htable_t, req, "oparameters", NULL);
     amxc_var_add_key(uint32_t, oparameters, "Tag", 123);
     amxc_var_add_key(cstring_t, oparameters, "Value", "test");
 
-    req = amxc_var_add_key(amxc_htable_t, &req_paths, "DHCPv4.Relay.Forwarding.*.", NULL);
+    req = amxc_var_add(amxc_htable_t, &req_paths, NULL);
+    amxc_var_add_key(cstring_t, req, "path", "DHCPv4.Relay.Forwarding.*.");
     parameters = amxc_var_add_key(amxc_htable_t, req, "parameters", NULL);
     amxc_var_add_key(bool, parameters, "Enable", true);
     amxc_var_add_key(cstring_t, parameters, "Interface", "test");
@@ -357,13 +371,15 @@ void test_set_multiple_optional_not_allowed_partial(UNUSED void** state) {
     amxc_var_init(&req_paths);
     amxc_var_init(&ret);
 
-    amxc_var_set_type(&req_paths, AMXC_VAR_ID_HTABLE);
-    req = amxc_var_add_key(amxc_htable_t, &req_paths, "DHCPv4.Client.1.SentOption.1.", NULL);
+    amxc_var_set_type(&req_paths, AMXC_VAR_ID_LIST);
+    req = amxc_var_add(amxc_htable_t, &req_paths, NULL);
+    amxc_var_add_key(cstring_t, req, "path", "DHCPv4.Client.1.SentOption.1.");
     oparameters = amxc_var_add_key(amxc_htable_t, req, "oparameters", NULL);
     amxc_var_add_key(uint32_t, oparameters, "Tag", 123);
     amxc_var_add_key(cstring_t, oparameters, "Value", "test");
 
-    req = amxc_var_add_key(amxc_htable_t, &req_paths, "DHCPv4.Relay.Forwarding.*.", NULL);
+    req = amxc_var_add(amxc_htable_t, &req_paths, NULL);
+    amxc_var_add_key(cstring_t, req, "path", "DHCPv4.Relay.Forwarding.*.");
     parameters = amxc_var_add_key(amxc_htable_t, req, "parameters", NULL);
     amxc_var_add_key(bool, parameters, "Enable", true);
     amxc_var_add_key(cstring_t, parameters, "Interface", "test");
@@ -391,13 +407,15 @@ void test_set_multiple_optional_with_search_path_non_partial(UNUSED void** state
     amxc_var_init(&req_paths);
     amxc_var_init(&ret);
 
-    amxc_var_set_type(&req_paths, AMXC_VAR_ID_HTABLE);
-    req = amxc_var_add_key(amxc_htable_t, &req_paths, "DHCPv4.Client.*.SentOption.1.", NULL);
+    amxc_var_set_type(&req_paths, AMXC_VAR_ID_LIST);
+    req = amxc_var_add(amxc_htable_t, &req_paths, NULL);
+    amxc_var_add_key(cstring_t, req, "path", "DHCPv4.Client.*.SentOption.1.");
     oparameters = amxc_var_add_key(amxc_htable_t, req, "oparameters", NULL);
     amxc_var_add_key(uint32_t, oparameters, "Tag", 123);
     amxc_var_add_key(cstring_t, oparameters, "Value", "test");
 
-    req = amxc_var_add_key(amxc_htable_t, &req_paths, "DHCPv4.Relay.Forwarding.*.", NULL);
+    req = amxc_var_add(amxc_htable_t, &req_paths, NULL);
+    amxc_var_add_key(cstring_t, req, "path", "DHCPv4.Relay.Forwarding.*.");
     parameters = amxc_var_add_key(amxc_htable_t, req, "parameters", NULL);
     amxc_var_add_key(bool, parameters, "Enable", true);
     amxc_var_add_key(cstring_t, parameters, "Interface", "test");
@@ -424,13 +442,15 @@ void test_set_multiple_optional_with_search_path_partial(UNUSED void** state) {
     amxc_var_init(&req_paths);
     amxc_var_init(&ret);
 
-    amxc_var_set_type(&req_paths, AMXC_VAR_ID_HTABLE);
-    req = amxc_var_add_key(amxc_htable_t, &req_paths, "DHCPv4.Client.*.SentOption.1.", NULL);
+    amxc_var_set_type(&req_paths, AMXC_VAR_ID_LIST);
+    req = amxc_var_add(amxc_htable_t, &req_paths, NULL);
+    amxc_var_add_key(cstring_t, req, "path", "DHCPv4.Client.*.SentOption.1.");
     oparameters = amxc_var_add_key(amxc_htable_t, req, "oparameters", NULL);
     amxc_var_add_key(uint32_t, oparameters, "Tag", 123);
     amxc_var_add_key(cstring_t, oparameters, "Value", "test");
 
-    req = amxc_var_add_key(amxc_htable_t, &req_paths, "DHCPv4.Relay.Forwarding.*.", NULL);
+    req = amxc_var_add(amxc_htable_t, &req_paths, NULL);
+    amxc_var_add_key(cstring_t, req, "path", "DHCPv4.Relay.Forwarding.*.");
     parameters = amxc_var_add_key(amxc_htable_t, req, "parameters", NULL);
     amxc_var_add_key(bool, parameters, "Enable", true);
     amxc_var_add_key(cstring_t, parameters, "Interface", "test");

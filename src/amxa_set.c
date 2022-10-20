@@ -171,7 +171,7 @@ static int amxa_set_validate_acls(amxb_bus_ctx_t* bus_ctx,
     when_null(acls, exit);
 
     amxc_var_for_each(request, req_paths) {
-        const char* obj_path = amxc_var_key(request);
+        const char* obj_path = GET_CHAR(request, "path");
         amxc_var_t* params = GET_ARG(request, "parameters");
         amxc_var_t* oparams = GET_ARG(request, "oparameters");
 
