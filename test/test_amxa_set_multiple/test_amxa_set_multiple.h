@@ -72,5 +72,6 @@ void test_set_multiple_optional_not_allowed_non_partial(void** state);
 void test_set_multiple_optional_not_allowed_partial(void** state);
 void test_set_multiple_optional_with_search_path_non_partial(void** state);
 void test_set_multiple_optional_with_search_path_partial(void** state);
+void test_set_multiple_allowed_same_paths(void** state);
 
 #endif // __TEST_AMXA_SET_MULTIPLE_H__

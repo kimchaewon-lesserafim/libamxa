@@ -79,6 +79,7 @@ int main(void) {
         cmocka_unit_test(test_set_multiple_optional_not_allowed_partial),
         cmocka_unit_test(test_set_multiple_optional_with_search_path_non_partial),
         cmocka_unit_test(test_set_multiple_optional_with_search_path_partial),
+        cmocka_unit_test(test_set_multiple_allowed_same_paths),
     };
     return cmocka_run_group_tests(tests, test_amxa_setup, test_amxa_teardown);
 }

@@ -149,8 +149,8 @@ void test_set_multiple_allowed_non_partial_success(UNUSED void** state) {
     assert_int_equal(amxa_set_multiple(bus_ctx, 0, acl_file, &req_paths, &ret, 5), 0);
     amxc_var_dump(&ret, STDOUT_FILENO);
 
-    assert_true(test_verify_data(&ret, "'DHCPv4.Client.1.'.status", "0"));
-    assert_true(test_verify_data(&ret, "'DHCPv4.Relay.Forwarding.*.'.status", "0"));
+    assert_true(test_verify_data(&ret, "0.status", "0"));
+    assert_true(test_verify_data(&ret, "1.status", "0"));
 
     amxc_var_clean(&ret);
     amxc_var_clean(&req_paths);
@@ -182,8 +182,8 @@ void test_set_multiple_allowed_non_partial_failure(UNUSED void** state) {
     assert_int_equal(amxa_set_multiple(bus_ctx, 0, acl_file, &req_paths, &ret, 5), amxd_status_read_only);
     amxc_var_dump(&ret, STDOUT_FILENO);
 
-    assert_true(test_verify_data(&ret, "'DHCPv4.Relay.Forwarding.*.'.status", "15"));
-    assert_true(test_verify_data(&ret, "'DHCPv4.Relay.Forwarding.*.'.result.'DHCPv4.Relay.Forwarding.1.'.Status.error_code", "15"));
+    assert_true(test_verify_data(&ret, "0.status", "15"));
+    assert_true(test_verify_data(&ret, "0.result.'DHCPv4.Relay.Forwarding.1.'.Status.error_code", "15"));
 
     amxc_var_clean(&ret);
     amxc_var_clean(&req_paths);
@@ -215,9 +215,9 @@ void test_set_multiple_allowed_partial_failure(UNUSED void** state) {
     assert_int_equal(amxa_set_multiple(bus_ctx, AMXB_FLAG_PARTIAL, acl_file, &req_paths, &ret, 5), 0);
     amxc_var_dump(&ret, STDOUT_FILENO);
 
-    assert_true(test_verify_data(&ret, "'DHCPv4.Client.1.'.status", "0"));
-    assert_true(test_verify_data(&ret, "'DHCPv4.Relay.Forwarding.*.'.status", "15"));
-    assert_true(test_verify_data(&ret, "'DHCPv4.Relay.Forwarding.*.'.result.'DHCPv4.Relay.Forwarding.1.'.Status.error_code", "15"));
+    assert_true(test_verify_data(&ret, "0.status", "0"));
+    assert_true(test_verify_data(&ret, "1.status", "15"));
+    assert_true(test_verify_data(&ret, "1.result.'DHCPv4.Relay.Forwarding.1.'.Status.error_code", "15"));
 
     amxc_var_clean(&ret);
     amxc_var_clean(&req_paths);
@@ -249,9 +249,9 @@ void test_set_multiple_required_not_allowed_non_partial(UNUSED void** state) {
     assert_int_equal(amxa_set_multiple(bus_ctx, 0, acl_file, &req_paths, &ret, 5), -1);
     amxc_var_dump(&ret, STDOUT_FILENO);
 
-    assert_true(test_verify_data(&ret, "'DHCPv4.Client.1.SentOption.1.'.status", "23"));
-    assert_true(test_verify_data(&ret, "'DHCPv4.Client.1.SentOption.1.'.result.'DHCPv4.Client.1.SentOption.1.'.Enable.error_code", "23"));
-    assert_true(test_verify_data(&ret, "'DHCPv4.Client.1.SentOption.1.'.result.'DHCPv4.Client.1.SentOption.1.'.Value.error_code", "23"));
+    assert_true(test_verify_data(&ret, "0.status", "23"));
+    assert_true(test_verify_data(&ret, "0.result.'DHCPv4.Client.1.SentOption.1.'.Enable.error_code", "23"));
+    assert_true(test_verify_data(&ret, "0.result.'DHCPv4.Client.1.SentOption.1.'.Value.error_code", "23"));
 
     amxc_var_clean(&ret);
     amxc_var_clean(&req_paths);
@@ -283,11 +283,11 @@ void test_set_multiple_required_not_allowed_partial(UNUSED void** state) {
     assert_int_equal(amxa_set_multiple(bus_ctx, AMXB_FLAG_PARTIAL, acl_file, &req_paths, &ret, 5), 0);
     amxc_var_dump(&ret, STDOUT_FILENO);
 
-    assert_true(test_verify_data(&ret, "'DHCPv4.Client.1.SentOption.1.'.status", "23"));
-    assert_true(test_verify_data(&ret, "'DHCPv4.Client.1.SentOption.1.'.result.'DHCPv4.Client.1.SentOption.1.'.Enable.error_code", "23"));
-    assert_true(test_verify_data(&ret, "'DHCPv4.Client.1.SentOption.1.'.result.'DHCPv4.Client.1.SentOption.1.'.Value.error_code", "23"));
-    assert_true(test_verify_data(&ret, "'DHCPv4.Relay.Forwarding.*.'.status", "15"));
-    assert_true(test_verify_data(&ret, "'DHCPv4.Relay.Forwarding.*.'.result.'DHCPv4.Relay.Forwarding.1.'.Status.error_code", "15"));
+    assert_true(test_verify_data(&ret, "0.status", "15"));
+    assert_true(test_verify_data(&ret, "0.result.'DHCPv4.Relay.Forwarding.1.'.Status.error_code", "15"));
+    assert_true(test_verify_data(&ret, "1.status", "23"));
+    assert_true(test_verify_data(&ret, "1.result.'DHCPv4.Client.1.SentOption.1.'.Enable.error_code", "23"));
+    assert_true(test_verify_data(&ret, "1.result.'DHCPv4.Client.1.SentOption.1.'.Value.error_code", "23"));
 
     amxc_var_clean(&ret);
     amxc_var_clean(&req_paths);
@@ -319,8 +319,8 @@ void test_set_multiple_optional_allowed_non_partial(UNUSED void** state) {
     assert_int_equal(amxa_set_multiple(bus_ctx, 0, acl_file, &req_paths, &ret, 5), 0);
     amxc_var_dump(&ret, STDOUT_FILENO);
 
-    assert_true(test_verify_data(&ret, "'DHCPv4.Client.1.SentOption.1.'.status", "0"));
-    assert_true(test_verify_data(&ret, "'DHCPv4.Relay.Forwarding.*.'.status", "0"));
+    assert_true(test_verify_data(&ret, "0.status", "0"));
+    assert_true(test_verify_data(&ret, "1.status", "0"));
 
     amxc_var_clean(&ret);
     amxc_var_clean(&req_paths);
@@ -352,9 +352,9 @@ void test_set_multiple_optional_not_allowed_non_partial(UNUSED void** state) {
 
     assert_int_equal(amxa_set_multiple(bus_ctx, 0, acl_file, &req_paths, &ret, 5), 0);
     amxc_var_dump(&ret, STDOUT_FILENO);
-    assert_true(test_verify_data(&ret, "'DHCPv4.Client.1.SentOption.1.'.status", "0"));
-    assert_true(test_verify_data(&ret, "'DHCPv4.Client.1.SentOption.1.'.result.'DHCPv4.Client.1.SentOption.1.'.Value.error_code", "23"));
-    assert_true(test_verify_data(&ret, "'DHCPv4.Relay.Forwarding.*.'.status", "0"));
+    assert_true(test_verify_data(&ret, "0.status", "0"));
+    assert_true(test_verify_data(&ret, "0.result.'DHCPv4.Client.1.SentOption.1.'.Value.error_code", "23"));
+    assert_true(test_verify_data(&ret, "1.status", "0"));
 
     amxc_var_clean(&ret);
     amxc_var_clean(&req_paths);
@@ -387,9 +387,9 @@ void test_set_multiple_optional_not_allowed_partial(UNUSED void** state) {
     assert_int_equal(amxa_set_multiple(bus_ctx, AMXB_FLAG_PARTIAL, acl_file, &req_paths, &ret, 5), 0);
     amxc_var_dump(&ret, STDOUT_FILENO);
 
-    assert_true(test_verify_data(&ret, "'DHCPv4.Client.1.SentOption.1.'.status", "0"));
-    assert_true(test_verify_data(&ret, "'DHCPv4.Client.1.SentOption.1.'.result.'DHCPv4.Client.1.SentOption.1.'.Value.error_code", "23"));
-    assert_true(test_verify_data(&ret, "'DHCPv4.Relay.Forwarding.*.'.status", "0"));
+    assert_true(test_verify_data(&ret, "0.status", "0"));
+    assert_true(test_verify_data(&ret, "0.result.'DHCPv4.Client.1.SentOption.1.'.Value.error_code", "23"));
+    assert_true(test_verify_data(&ret, "1.status", "0"));
 
     amxc_var_clean(&ret);
     amxc_var_clean(&req_paths);
@@ -423,8 +423,8 @@ void test_set_multiple_optional_with_search_path_non_partial(UNUSED void** state
     assert_int_equal(amxa_set_multiple(bus_ctx, 0, acl_file, &req_paths, &ret, 5), -1);
     amxc_var_dump(&ret, STDOUT_FILENO);
 
-    assert_true(test_verify_data(&ret, "'DHCPv4.Client.*.SentOption.1.'.status", "23"));
-    assert_true(test_verify_data(&ret, "'DHCPv4.Client.*.SentOption.1.'.result.'DHCPv4.Client.1.SentOption.1.'.Value.error_code", "23"));
+    assert_true(test_verify_data(&ret, "0.status", "23"));
+    assert_true(test_verify_data(&ret, "0.result.'DHCPv4.Client.1.SentOption.1.'.Value.error_code", "23"));
 
     amxc_var_clean(&ret);
     amxc_var_clean(&req_paths);
@@ -458,11 +458,41 @@ void test_set_multiple_optional_with_search_path_partial(UNUSED void** state) {
     assert_int_equal(amxa_set_multiple(bus_ctx, AMXB_FLAG_PARTIAL, acl_file, &req_paths, &ret, 5), 0);
     amxc_var_dump(&ret, STDOUT_FILENO);
 
-    assert_true(test_verify_data(&ret, "'DHCPv4.Client.*.SentOption.1.'.status", "23"));
-    assert_true(test_verify_data(&ret, "'DHCPv4.Client.*.SentOption.1.'.result.'DHCPv4.Client.1.SentOption.1.'.Value.error_code", "23"));
-    assert_true(test_verify_data(&ret, "'DHCPv4.Relay.Forwarding.*.'.status", "0"));
+    assert_true(test_verify_data(&ret, "0.status", "0"));
+    assert_true(test_verify_data(&ret, "1.status", "23"));
+    assert_true(test_verify_data(&ret, "1.result.'DHCPv4.Client.1.SentOption.1.'.Value.error_code", "23"));
 
     amxc_var_clean(&ret);
     amxc_var_clean(&req_paths);
 }
 
+void test_set_multiple_allowed_same_paths(UNUSED void** state) {
+    amxc_var_t req_paths;
+    amxc_var_t ret;
+    amxc_var_t* req = NULL;
+    amxc_var_t* parameters = NULL;
+    amxb_bus_ctx_t* bus_ctx = test_amxa_get_bus_ctx();
+
+    amxc_var_init(&req_paths);
+    amxc_var_init(&ret);
+
+    amxc_var_set_type(&req_paths, AMXC_VAR_ID_LIST);
+    req = amxc_var_add(amxc_htable_t, &req_paths, NULL);
+    amxc_var_add_key(cstring_t, req, "path", "DHCPv4.Client.1.");
+    parameters = amxc_var_add_key(amxc_htable_t, req, "parameters", NULL);
+    amxc_var_add_key(bool, parameters, "Enable", false);
+
+    req = amxc_var_add(amxc_htable_t, &req_paths, NULL);
+    amxc_var_add_key(cstring_t, req, "path", "DHCPv4.Client.1.");
+    parameters = amxc_var_add_key(amxc_htable_t, req, "parameters", NULL);
+    amxc_var_add_key(cstring_t, parameters, "Interface", "testing");
+
+    assert_int_equal(amxa_set_multiple(bus_ctx, 0, acl_file, &req_paths, &ret, 5), 0);
+    amxc_var_dump(&ret, STDOUT_FILENO);
+
+    assert_true(test_verify_data(&ret, "0.status", "0"));
+    assert_true(test_verify_data(&ret, "1.status", "0"));
+
+    amxc_var_clean(&ret);
+    amxc_var_clean(&req_paths);
+}

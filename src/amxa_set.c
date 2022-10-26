@@ -219,14 +219,19 @@ static void amxa_set_forbidden_to_result(const char* requested_path,
     amxc_var_t* ret_result = NULL;
     amxc_var_t* ret_resolved = NULL;
     amxc_var_t* ret_param = NULL;
+    amxc_string_t search;
 
-    ret_requested = GET_ARG(ret, requested_path);
+    amxc_string_init(&search, 0);
+    amxc_string_setf(&search, "[path == '%s']", requested_path);
+    ret_requested = amxp_expr_find_var(ret, amxc_string_get(&search, 0));
+    amxc_string_clean(&search);
     if(ret_requested == NULL) {
         amxc_var_t* status = NULL;
         amxc_var_new(&status);
         amxc_var_set(uint32_t, status, amxd_status_permission_denied);
 
-        ret_requested = amxc_var_add_key(amxc_htable_t, ret, requested_path, NULL);
+        ret_requested = amxc_var_add(amxc_htable_t, ret, NULL);
+        amxc_var_add_key(cstring_t, ret_requested, "path", requested_path);
         ret_result = amxc_var_add_key(amxc_htable_t, ret_requested, "result", NULL);
         ret_resolved = amxc_var_add_key(amxc_htable_t, ret_result, resolved_path, NULL);
         amxc_llist_for_each(it, resolved_list) {
@@ -284,7 +289,7 @@ int amxa_set_multiple(amxb_bus_ctx_t* const bus_ctx,
 
     retval = amxa_set_validate_acls(bus_ctx, flags, acl_file, req_paths, &forbidden);
     if(retval != 0) {
-        amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
+        amxc_var_set_type(ret, AMXC_VAR_ID_LIST);
         amxa_set_combine(ret, &forbidden);
         goto exit;
     }
