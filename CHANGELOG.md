@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.7.0 - 2022-10-26(13:17:24 +0000)
+
+### Changes
+
+- [ACS][V12] Setting of VOIP in a single SET does not enable VoiceProfile
+
 ## Release v0.6.4 - 2022-10-24(11:28:16 +0000)
 
 ### Changes
