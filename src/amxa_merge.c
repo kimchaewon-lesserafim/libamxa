@@ -116,9 +116,15 @@ static uint32_t get_bitmask(amxc_var_t* rules) {
 }
 
 static int acl_rule_new(acl_rule_t** rule) {
+    int retval = -1;
+
     *rule = (acl_rule_t*) calloc(1, sizeof(acl_rule_t));
+    when_null(*rule, exit);
     amxc_llist_new(&(*rule)->parts);
-    return 0;
+    retval = 0;
+
+exit:
+    return retval;
 }
 
 static void acl_rule_delete(acl_rule_t** rule) {
@@ -195,7 +201,7 @@ static int split_parts(const char* path, amxc_var_t* var, amxc_llist_t* rule_lis
     amxc_string_init(&full_path, 0);
     acl_rule_t* rule = NULL;
 
-    acl_rule_new(&rule);
+    when_failed(acl_rule_new(&rule), exit);
 
     amxc_string_setf(&full_path, "%s", path);
     status = amxc_string_split_to_llist(&full_path, rule->parts, '.');
