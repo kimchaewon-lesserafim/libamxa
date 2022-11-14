@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.7.2 - 2022-11-14(08:23:03 +0000)
+
+### Fixes
+
+- Investigate and fix klocwork reports for ambiorix libs and tools
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v0.7.1 - 2022-11-03(12:42:18 +0000)
 
 ### Changes
