@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.0 - 2022-11-19(16:38:17 +0000)
+
+### New
+
+- [AMX] Extend libamxa for easier verification of RPC methods
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v0.7.3 - 2022-11-15(14:10:49 +0000)
 
 ### Changes
