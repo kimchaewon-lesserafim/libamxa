@@ -23,6 +23,7 @@
         string DNSServers;
         string IPRouters;
         int32 LeaseTime;
+        void DummyFunc();
     }
 
     select DHCPv4.Server.Pool.StaticAddress {
@@ -38,6 +39,4 @@
         uint32 Tag;
         string Value;
     }
-
-    void DummyFunc();
 }

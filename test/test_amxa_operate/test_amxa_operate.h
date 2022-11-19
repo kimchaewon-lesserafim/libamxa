@@ -72,5 +72,11 @@ void test_operate_is_not_allowed(void** state);
 void test_operate_is_not_allowed_when_instance_is_missing(void** state);
 void test_operate_is_allowed_from_parent_permissions(void** state);
 void test_operate_is_not_allowed_if_not_listed_in_acls(void** state);
+void test_amxa_validate_operate_allowed(void** state);
+void test_amxa_validate_operate_search_path_allowed(void** state);
+void test_amxa_validate_operate_not_allowed(void** state);
+void test_amxa_validate_operate_when_instance_is_missing(void** state);
+void test_amxa_validate_operate_not_supported(void** state);
+void test_amxa_validate_operate_invalid_input(void** state);
 
 #endif // __TEST_AMXA_OPERATE_H__

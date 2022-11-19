@@ -75,6 +75,12 @@ int main(void) {
         cmocka_unit_test(test_operate_is_not_allowed_when_instance_is_missing),
         cmocka_unit_test(test_operate_is_allowed_from_parent_permissions),
         cmocka_unit_test(test_operate_is_not_allowed_if_not_listed_in_acls),
+        cmocka_unit_test(test_amxa_validate_operate_allowed),
+        cmocka_unit_test(test_amxa_validate_operate_search_path_allowed),
+        cmocka_unit_test(test_amxa_validate_operate_not_allowed),
+        cmocka_unit_test(test_amxa_validate_operate_when_instance_is_missing),
+        cmocka_unit_test(test_amxa_validate_operate_not_supported),
+        cmocka_unit_test(test_amxa_validate_operate_invalid_input),
     };
     return cmocka_run_group_tests(tests, test_amxa_validate_setup, test_amxa_validate_teardown);
 }

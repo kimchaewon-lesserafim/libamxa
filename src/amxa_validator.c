@@ -68,6 +68,8 @@
 #include <amxd/amxd_path.h>
 
 #include "amxa/amxa_permissions.h"
+#include "amxa/amxa_merger.h"
+#include "amxa/amxa_resolver.h"
 #include "amxa/amxa_validator.h"
 
 #include "amxa_utils_priv.h"

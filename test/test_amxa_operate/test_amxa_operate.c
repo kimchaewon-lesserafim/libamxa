@@ -154,7 +154,7 @@ void test_merge_operate(UNUSED void** state) {
     permissions = GETP_UINT32(data, "DHCPv4.\%ACL");
     assert_int_equal(permissions, AMXA_PERMIT_ALL);
 
-    permissions = GETP_UINT32(data, "DHCPv4.Server.Pool.*.DummyFunc.\%ACL");
+    permissions = GETP_UINT32(data, "DHCPv4.Server.Pool.*.DummyFunc().\%ACL");
     assert_int_equal(permissions, AMXA_PERMIT_OPER);
 
     permissions = GETP_UINT32(data, "DHCPv4.Client.\%ACL");
@@ -180,9 +180,9 @@ void test_resolve_operate(UNUSED void** state) {
     order = GETP_UINT32(acls, "DHCPv4.\%Order");
     assert_int_equal(order, 1);
 
-    permissions = GETP_UINT32(acls, "DHCPv4.Server.Pool.1.DummyFunc.\%ACL");
+    permissions = GETP_UINT32(acls, "DHCPv4.Server.Pool.1.DummyFunc().\%ACL");
     assert_int_equal(permissions, AMXA_PERMIT_OPER);
-    order = GETP_UINT32(acls, "DHCPv4.Server.Pool.1.DummyFunc.\%Order");
+    order = GETP_UINT32(acls, "DHCPv4.Server.Pool.1.DummyFunc().\%Order");
     assert_int_equal(order, 2);
 
     permissions = GETP_UINT32(acls, "DHCPv4.Client.\%ACL");
@@ -206,7 +206,7 @@ void test_operate_is_allowed(UNUSED void** state) {
     amxc_var_t* access_rights = data_from_json("operate_rules_merged.json");
     const char* root_path = "DHCPv4";
     const char* obj_path = "DHCPv4.Server.Pool.1.";
-    const char* method = "DummyFunc";
+    const char* method = "DummyFunc()";
 
     assert_non_null(access_rights);
 
@@ -221,7 +221,7 @@ void test_operate_is_not_allowed(UNUSED void** state) {
     amxc_var_t* access_rights = data_from_json("operate_rules_merged.json");
     const char* root_path = "DHCPv4";
     const char* obj_path = "DHCPv4.Client.1.";
-    const char* method = "Renew";
+    const char* method = "Renew()";
 
     assert_non_null(access_rights);
 
@@ -236,7 +236,7 @@ void test_operate_is_not_allowed_when_instance_is_missing(UNUSED void** state) {
     amxc_var_t* access_rights = data_from_json("operate_rules_merged.json");
     const char* root_path = "DHCPv4";
     const char* obj_path = "DHCPv4.Server.Pool.2.";
-    const char* method = "DummyFunc";
+    const char* method = "DummyFunc()";
 
     assert_non_null(access_rights);
 
@@ -251,7 +251,7 @@ void test_operate_is_allowed_from_parent_permissions(UNUSED void** state) {
     amxc_var_t* access_rights = data_from_json("operate_rules_merged.json");
     const char* root_path = "DHCPv4";
     const char* obj_path = "DHCPv4.Server.Pool.1.Client.1.";
-    const char* method = "DummyFunc";
+    const char* method = "DummyFunc()";
 
     assert_non_null(access_rights);
 
@@ -265,7 +265,7 @@ void test_operate_is_allowed_from_parent_permissions(UNUSED void** state) {
 void test_operate_is_not_allowed_if_not_listed_in_acls(UNUSED void** state) {
     amxc_var_t* access_rights = NULL;
     const char* obj_path = "DHCPv4.Server.Pool.1.Client.1.";
-    const char* method = "DummyFunc";
+    const char* method = "DummyFunc()";
 
     amxc_var_new(&access_rights);
     amxc_var_set_type(access_rights, AMXC_VAR_ID_HTABLE);
@@ -274,4 +274,101 @@ void test_operate_is_not_allowed_if_not_listed_in_acls(UNUSED void** state) {
     assert_false(amxa_is_operate_allowed(bus_ctx, access_rights, obj_path, method));
 
     amxc_var_delete(&access_rights);
+}
+
+void test_amxa_validate_operate_allowed(UNUSED void** state) {
+    const char* acl_file = "operate_rules_merged.json";
+    const char* obj_path = "DHCPv4.Server.Pool.1.";
+    const char* method = "DummyFunc()";
+    amxc_var_t* result = NULL;
+
+    result = amxa_validate_operate(bus_ctx, acl_file, obj_path, method);
+    amxc_var_dump(result, 1);
+
+    assert_int_equal(GETP_UINT32(result, "0.status"), amxd_status_ok);
+
+    amxc_var_delete(&result);
+}
+
+void test_amxa_validate_operate_search_path_allowed(UNUSED void** state) {
+    const char* acl_file = "operate_rules_merged.json";
+    const char* obj_path = "DHCPv4.Server.Pool.*.";
+    const char* method = "DummyFunc()";
+    amxc_var_t* result = NULL;
+
+    result = amxa_validate_operate(bus_ctx, acl_file, obj_path, method);
+    amxc_var_dump(result, 1);
+
+    assert_int_equal(GETP_UINT32(result, "0.status"), amxd_status_ok);
+
+    amxc_var_delete(&result);
+}
+
+void test_amxa_validate_operate_not_allowed(UNUSED void** state) {
+    const char* acl_file = "operate_rules_merged.json";
+    const char* obj_path = "DHCPv4.Client.1.";
+    const char* method = "Renew()";
+    amxc_var_t* result = NULL;
+
+    result = amxa_validate_operate(bus_ctx, acl_file, obj_path, method);
+    amxc_var_dump(result, 1);
+
+    assert_int_equal(GETP_UINT32(result, "0.status"), amxd_status_permission_denied);
+
+    amxc_var_delete(&result);
+}
+
+void test_amxa_validate_operate_when_instance_is_missing(UNUSED void** state) {
+    const char* acl_file = "operate_rules_merged.json";
+    const char* obj_path = "DHCPv4.Server.Pool.2.";
+    const char* method = "DummyFunc()";
+    amxc_var_t* result = NULL;
+
+    result = amxa_validate_operate(bus_ctx, acl_file, obj_path, method);
+    amxc_var_dump(result, 1);
+
+    assert_int_equal(GETP_UINT32(result, "0.status"), amxd_status_object_not_found);
+
+    amxc_var_delete(&result);
+}
+
+void test_amxa_validate_operate_not_supported(UNUSED void** state) {
+    const char* acl_file = "operate_rules_merged.json";
+    const char* obj_path = "DHCPv4.Server.Pool.2.";
+    const char* method = "NotSupported()";
+    amxc_var_t* result = NULL;
+
+    result = amxa_validate_operate(bus_ctx, acl_file, obj_path, method);
+    amxc_var_dump(result, 1);
+
+    assert_int_equal(GETP_UINT32(result, "0.status"), amxd_status_not_supported);
+
+    amxc_var_delete(&result);
+}
+
+void test_amxa_validate_operate_invalid_input(UNUSED void** state) {
+    const char* txt = "Hello";
+    amxc_var_t* result = NULL;
+
+    result = amxa_validate_operate(NULL, NULL, NULL, NULL);
+    assert_int_equal(GETP_UINT32(result, "0.status"), amxd_status_unknown_error);
+    amxc_var_delete(&result);
+    result = amxa_validate_operate(bus_ctx, NULL, NULL, NULL);
+    assert_int_equal(GETP_UINT32(result, "0.status"), amxd_status_unknown_error);
+    amxc_var_delete(&result);
+    result = amxa_validate_operate(bus_ctx, "", NULL, NULL);
+    assert_int_equal(GETP_UINT32(result, "0.status"), amxd_status_unknown_error);
+    amxc_var_delete(&result);
+    result = amxa_validate_operate(bus_ctx, txt, NULL, NULL);
+    assert_int_equal(GETP_UINT32(result, "0.status"), amxd_status_unknown_error);
+    amxc_var_delete(&result);
+    result = amxa_validate_operate(bus_ctx, txt, "", NULL);
+    assert_int_equal(GETP_UINT32(result, "0.status"), amxd_status_unknown_error);
+    amxc_var_delete(&result);
+    result = amxa_validate_operate(bus_ctx, txt, txt, NULL);
+    assert_int_equal(GETP_UINT32(result, "0.status"), amxd_status_unknown_error);
+    amxc_var_delete(&result);
+    result = amxa_validate_operate(bus_ctx, txt, txt, "");
+    assert_int_equal(GETP_UINT32(result, "0.status"), amxd_status_unknown_error);
+    amxc_var_delete(&result);
 }

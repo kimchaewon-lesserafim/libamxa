@@ -68,6 +68,7 @@ extern "C"
 #include <stdint.h>
 
 #include <amxc/amxc.h>
+#include <amxd/amxd_types.h>
 #include <amxb/amxb.h>
 
 /**
@@ -359,6 +360,61 @@ bool amxa_is_subs_allowed(amxc_var_t* acl_rules, const char* path, int flag);
    0 in case of success, -1 in case of error
  */
 int amxa_filter_notif(amxc_var_t* notif_data, amxc_var_t* acl_rules);
+
+/**
+   @ingroup amxa_validator
+   @brief
+   This function validates whether it is allowed to invoke an RPC method on one or multiple objects
+   for a certain ACL file.
+
+   The provided obj_path is an object path that can contain search expressions. The function will
+   return a variant of type linked list with the following format:
+
+   ```
+   [
+      {
+         object_path = <string>,
+         status = <uint32_t>
+      },
+      ...
+   ]
+   ```
+
+   If the provided path is not a search path, the list will always contain a single hash table. If
+   the path is a search path, there will be one or multiple results. The list will never be empty.
+
+   The function will first check whether the provided input arguments are not NULL or empty strings.
+   If one of them is invalid, the function will return amxd_status_unknown_error in its return
+   variant.
+   Next, the function will check if the provided method exists in the supported data model. If this
+   is not the case, it will return amxd_status_not_supported for that object path.
+   Then it will check if there is at least one instance in the instantiated data model to invoke the
+   method on. If this is not the case, it will return amxd_status_object_not_found for the provided
+   path.
+   Finally, the function will check the acl_file to see if it is allowed to invoke the method. If
+   this is not the case, the function will return amxd_status_permission_denied for each path that
+   the user does not have access to.
+
+   Example return variant
+   ```
+   [
+      {
+         object_path = "DHCPv4.Server.Pool.2.",
+         status = 24
+      }
+   ]
+   ```
+
+   @param ctx a valid bus context where the data model object can be found
+   @param acl_file the ACL file to check the permissions
+   @param obj_path an object path, which can be a search path
+   @param method RPC method to check
+   @return the return variant
+ */
+amxc_var_t* amxa_validate_operate(amxb_bus_ctx_t* ctx,
+                                  const char* acl_file,
+                                  const char* obj_path,
+                                  const char* method);
 
 #ifdef __cplusplus
 }

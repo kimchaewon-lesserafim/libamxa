@@ -6,7 +6,7 @@
         "InstantiatedObj": "rwxn",
         "CommandEvent": "rwxn"
     },
-    "DHCPv4.Server.Pool.*.DummyFunc": {
+    "DHCPv4.Server.Pool.*.DummyFunc()": {
         "Order": 2,
         "CommandEvent": "--x-"
     },
