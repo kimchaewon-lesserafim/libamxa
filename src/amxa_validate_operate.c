@@ -160,16 +160,16 @@ static void amxa_validate_operate_impl(amxb_bus_ctx_t* ctx,
     int ret = -1;
     char* fixed_part = NULL;
     amxc_var_t* acls = NULL;
+    const char* obj_path = amxd_path_get(cmd_path, AMXD_OBJECT_TERMINATE);
 
     acls = amxa_parse_files(acl_file);
-    when_null(acls, exit);
+    when_null_do(acls, exit, amxa_operate_add_result(retval, obj_path, amxd_status_permission_denied));
     fixed_part = amxd_path_get_fixed_part(cmd_path, false);
 
     ret = amxa_resolve_search_paths(ctx, acls, fixed_part);
-    when_failed(ret, exit);
+    when_failed_do(ret, exit, amxa_operate_add_result(retval, obj_path, amxd_status_permission_denied));
 
     if(resolved == NULL) {
-        const char* obj_path = amxd_path_get(cmd_path, AMXD_OBJECT_TERMINATE);
         if(!amxa_is_operate_allowed(ctx, acls, obj_path, function)) {
             amxa_operate_add_result(retval, obj_path, amxd_status_permission_denied);
         } else {

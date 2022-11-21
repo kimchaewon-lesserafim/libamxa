@@ -69,6 +69,14 @@ extern "C"
 
 #include <amxc/amxc.h>
 
+#ifndef when_null_do
+#define when_null_do(x, l, c) if((x) == NULL) { c; goto l; }
+#endif
+
+#ifndef when_failed_do
+#define when_failed_do(x, l, c) if((x) != 0) { c; goto l; }
+#endif
+
 /**
    Add a bitmask under the %ACL tag to the current branch, or update the existing bitmask
  */
