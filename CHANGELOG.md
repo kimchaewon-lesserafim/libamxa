@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.1 - 2022-11-21(13:43:35 +0000)
+
+### Fixes
+
+- Invalid ACL file must result in an error
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v0.8.0 - 2022-11-19(16:38:17 +0000)
 
 ### New

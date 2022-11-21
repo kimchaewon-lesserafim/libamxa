@@ -1,3 +1,10 @@
+libamxa (0.8.1) unstable; urgency=medium
+
+  * Invalid ACL file must result in an error
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 21 Nov 2022 13:43:35 +0000
+
 libamxa (0.8.0) unstable; urgency=medium
 
   * [AMX] Extend libamxa for easier verification of RPC methods
