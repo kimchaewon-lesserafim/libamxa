@@ -106,6 +106,10 @@ char* path_remove_dot(const char* path) {
     return result;
 }
 
+int amxa_utils_is_brace(int c) {
+    return ((c == '(') || (c == ')')) ? 1 : 0;
+}
+
 /****************** End of private functions ******************/
 
 unsigned int amxa_utils_get_owner_uid(void) {

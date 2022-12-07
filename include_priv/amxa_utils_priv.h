@@ -88,6 +88,11 @@ void branch_add_bitmask(amxc_var_t* current_branch, uint32_t bitmask);
  */
 char* path_remove_dot(const char* path);
 
+/**
+   Check if the current char is a round brace '(' or ')'
+ */
+int amxa_utils_is_brace(int c);
+
 #ifdef __cplusplus
 }
 #endif

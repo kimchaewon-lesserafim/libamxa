@@ -76,18 +76,32 @@
 
 static bool amxa_has_supported_command(amxc_var_t* supported_commands, const char* command) {
     bool retval = false;
+    amxc_string_t command_str;
+
+    amxc_string_init(&command_str, 0);
+    amxc_string_setf(&command_str, "%s", command);
+    amxc_string_trimr(&command_str, amxa_utils_is_brace);
 
     amxc_var_for_each(entry, supported_commands) {
         const char* command_name = GET_CHAR(entry, "command_name");
+        amxc_string_t command_name_str;
+
         if((command_name == NULL) || (*command_name == 0)) {
             continue;
         }
-        if(strcmp(command_name, command) == 0) {
+
+        amxc_string_init(&command_name_str, 0);
+        amxc_string_setf(&command_name_str, "%s", command_name);
+        amxc_string_trimr(&command_name_str, amxa_utils_is_brace);
+        if(strcmp(amxc_string_get(&command_name_str, 0), amxc_string_get(&command_str, 0)) == 0) {
             retval = true;
+            amxc_string_clean(&command_name_str);
             break;
         }
+        amxc_string_clean(&command_name_str);
     }
 
+    amxc_string_clean(&command_str);
     return retval;
 }
 

@@ -386,3 +386,17 @@ void test_amxa_validate_operate_invalid_acl_file(UNUSED void** state) {
 
     amxc_var_delete(&result);
 }
+
+void test_amxa_validate_operate_no_braces(UNUSED void** state) {
+    const char* acl_file = "operate_rules_merged.json";
+    const char* obj_path = "DHCPv4.Server.Pool.1.";
+    const char* method = "DummyFunc";
+    amxc_var_t* result = NULL;
+
+    result = amxa_validate_operate(bus_ctx, acl_file, obj_path, method);
+    amxc_var_dump(result, 1);
+
+    assert_int_equal(GETP_UINT32(result, "0.status"), amxd_status_ok);
+
+    amxc_var_delete(&result);
+}

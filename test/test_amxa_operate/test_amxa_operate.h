@@ -79,5 +79,6 @@ void test_amxa_validate_operate_when_instance_is_missing(void** state);
 void test_amxa_validate_operate_not_supported(void** state);
 void test_amxa_validate_operate_invalid_input(void** state);
 void test_amxa_validate_operate_invalid_acl_file(void** state);
+void test_amxa_validate_operate_no_braces(void** state);
 
 #endif // __TEST_AMXA_OPERATE_H__

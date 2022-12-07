@@ -82,6 +82,7 @@ int main(void) {
         cmocka_unit_test(test_amxa_validate_operate_not_supported),
         cmocka_unit_test(test_amxa_validate_operate_invalid_input),
         cmocka_unit_test(test_amxa_validate_operate_invalid_acl_file),
+        cmocka_unit_test(test_amxa_validate_operate_no_braces),
     };
     return cmocka_run_group_tests(tests, test_amxa_validate_setup, test_amxa_validate_teardown);
 }
