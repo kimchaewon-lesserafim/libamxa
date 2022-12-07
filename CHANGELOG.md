@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.3 - 2022-12-07(08:39:19 +0000)
+
+### Fixes
+
+- [USP] Allow invoking commands without braces
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v0.8.2 - 2022-11-28(10:39:18 +0000)
 
 ### Changes
