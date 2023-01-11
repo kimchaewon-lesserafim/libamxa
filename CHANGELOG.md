@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.5 - 2023-01-11(21:24:54 +0000)
+
+### Fixes
+
+- [AMX][USP] Only filter objects when at least one parameter was filtered
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v0.8.4 - 2022-12-14(10:22:53 +0000)
 
 ### Changes
