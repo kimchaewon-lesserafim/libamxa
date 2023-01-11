@@ -77,6 +77,7 @@ int main(void) {
         cmocka_unit_test(test_amxa_get_is_not_allowed),
         cmocka_unit_test(test_amxa_get),
         cmocka_unit_test(test_amxa_is_get_param_allowed),
+        cmocka_unit_test(test_dont_filter_resp_without_params),
     };
     return cmocka_run_group_tests(tests, test_amxa_setup, test_amxa_teardown);
 }

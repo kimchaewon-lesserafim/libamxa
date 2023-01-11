@@ -1,0 +1,12 @@
+%define {
+    %persistent object Phonebook {
+        %persistent object Contact[] {
+            %persistent string FirstName;
+            %persistent string LastName;
+            %persistent string Type = "Unknown" {
+                on action validate call check_enum
+                    ["Unknown", "Family", "Coworker", "Business", "Friend"];
+            }
+        }
+    }
+}

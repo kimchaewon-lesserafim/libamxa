@@ -70,6 +70,7 @@
 #include <amxd/amxd_dm.h>
 #include <amxo/amxo.h>
 
+#include "amxa/amxa_permissions.h"
 #include "amxa/amxa_validator.h"
 #include "amxa/amxa_merger.h"
 #include "amxa_merger_priv.h"
@@ -358,5 +359,48 @@ void test_amxa_is_get_param_allowed(UNUSED void** state) {
     assert_true(amxa_is_get_param_allowed(object, param_allowed, &filters));
 
     amxc_string_clean(&new_filter);
+    amxc_llist_clean(&filters, NULL);
+}
+
+void test_dont_filter_resp_without_params(UNUSED void** state) {
+    amxd_dm_t* dm = test_amxa_get_dm();
+    amxc_var_t* acls = amxa_parse_files("./phonebook_rules.json");
+    const char* requested_path = "Phonebook.";
+    amxc_llist_t filters;
+    amxc_var_t get_resp;
+    amxc_var_t args;
+    amxc_var_t* ret = NULL;
+    amxd_object_t* phonebook = NULL;
+
+    amxc_llist_init(&filters);
+    amxc_var_init(&get_resp);
+    amxc_var_set_type(&get_resp, AMXC_VAR_ID_LIST);
+    amxc_var_init(&args);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+
+    // First assume get is not allowed on object path
+    // If get is not allowed, it must not be invoked, so we won't end up with a
+    // return variant without parameters
+    amxa_get_filters(acls, AMXA_PERMIT_GET, &filters, requested_path);
+    assert_false(amxa_is_get_allowed(&filters, requested_path));
+
+    // Now assume get is allowed and depth is set to 0
+    amxc_llist_clean(&filters, amxc_string_list_it_free);
+    amxc_llist_init(&filters); // filters are empty
+
+    phonebook = amxd_dm_findf(dm, "Phonebook.");
+    assert_non_null(phonebook);
+    amxc_var_add_key(int32_t, &args, "depth", 0);
+    ret = amxc_var_add(amxc_htable_t, &get_resp, NULL);
+    assert_int_equal(amxd_object_invoke_function(phonebook, "_get", &args, ret), 0);
+    amxc_var_dump(ret, STDOUT_FILENO);
+
+    assert_int_equal(amxa_filter_get_resp(&get_resp, &filters), 0);
+    amxc_var_dump(ret, STDOUT_FILENO);
+    assert_non_null(GETP_ARG(ret, "'Phonebook.'"));
+
+    amxc_var_clean(&args);
+    amxc_var_clean(&get_resp);
+    amxc_var_delete(&acls);
     amxc_llist_clean(&filters, NULL);
 }

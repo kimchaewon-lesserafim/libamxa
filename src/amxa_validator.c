@@ -200,9 +200,12 @@ exit:
     return ret;
 }
 
-static void amxa_filter_response_params(amxc_var_t* entry,
+// It is possible that an object in the get response does not have parameters. It should only be
+// filtered out when at least one parameter was removed from it
+static bool amxa_filter_response_params(amxc_var_t* entry,
                                         const char* object_path,
                                         amxc_llist_t* filters) {
+    bool filtered_at_least_one = false;
     amxc_var_for_each(param, entry) {
         const char* param_name = amxc_var_key(param);
         bool allowed = false;
@@ -211,8 +214,10 @@ static void amxa_filter_response_params(amxc_var_t* entry,
         if(!allowed) {
             amxc_htable_it_take(&param->hit);
             amxc_var_delete(&param);
+            filtered_at_least_one = true;
         }
     }
+    return filtered_at_least_one;
 }
 
 static int amxa_filter_gsdm_params(const char* requested_path,
@@ -590,8 +595,8 @@ int amxa_filter_get_resp(amxc_var_t* response, amxc_llist_t* filters) {
             amxc_var_delete(&entry);
         } else {
             const amxc_htable_t* table = amxc_var_constcast(amxc_htable_t, entry);
-            amxa_filter_response_params(entry, object_path, filters);
-            if(amxc_htable_is_empty(table)) {
+            bool filtered_at_least_one = amxa_filter_response_params(entry, object_path, filters);
+            if(filtered_at_least_one && amxc_htable_is_empty(table)) {
                 amxc_var_delete(&entry);
             }
         }

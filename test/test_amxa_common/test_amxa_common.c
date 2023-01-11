@@ -89,6 +89,7 @@ static amxd_dm_t dm;
 static amxo_parser_t parser;
 static const char* odl_root = "../reference-dm/dhcpv4_root.odl";
 static const char* odl_defaults = "dhcpv4_defaults.odl";
+static const char* phonebook_definition = "../reference-dm/phonebook_definition.odl";
 static const char* acl_file = "set_rules_merged.json";
 
 static void handle_events(void) {
@@ -116,6 +117,7 @@ int test_amxa_setup(UNUSED void** state) {
 
     assert_int_equal(amxo_parser_parse_file(&parser, odl_root, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_defaults, root_obj), 0);
+    assert_int_equal(amxo_parser_parse_file(&parser, phonebook_definition, root_obj), 0);
 
     assert_int_equal(amxb_connect(&bus_ctx, "dummy:/tmp/dummy.sock"), 0);
     amxo_connection_add(&parser, 101, connection_read, "dummy:/tmp/dummy.sock", AMXO_BUS, bus_ctx);
