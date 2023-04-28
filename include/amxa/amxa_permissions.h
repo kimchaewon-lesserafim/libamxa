@@ -81,7 +81,7 @@ extern "C"
    @brief
    Default permissions that should be set on acl directories
  */
-#define AMXA_DIR_PERMISSIONS 0740
+#define AMXA_DIR_PERMISSIONS 0750
 
 /**
    @ingroup amxa_permissions
