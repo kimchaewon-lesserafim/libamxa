@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.23 - 2023-05-03(07:21:30 +0000)
+
+### Changes
+
+- - [HTTPManager][Login][amx-fcgi] Create a session
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v0.8.22 - 2023-04-21(17:42:18 +0000)
 
 ### Changes
