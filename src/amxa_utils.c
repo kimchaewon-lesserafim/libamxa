@@ -76,8 +76,6 @@ static struct group* amxa_group = NULL;
 static struct passwd* amxa_pwd = NULL;
 
 CONSTRUCTOR static void amxa_utils_get_owner_and_group(void) {
-    amxa_group = getgrnam(AMXA_GROUP);
-    amxa_pwd = getpwnam(AMXA_OWNER);
 }
 
 void branch_add_bitmask(amxc_var_t* current_branch, uint32_t bitmask) {
@@ -113,9 +111,16 @@ int amxa_utils_is_brace(int c) {
 /****************** End of private functions ******************/
 
 unsigned int amxa_utils_get_owner_uid(void) {
+    if(amxa_pwd == NULL) {
+        amxa_pwd = getpwnam(AMXA_OWNER);
+    }
     return amxa_pwd == NULL ? 0 : amxa_pwd->pw_uid;
 }
 
 unsigned int amxa_utils_get_group_gid(void) {
+    if(amxa_group == NULL) {
+        amxa_group = getgrnam(AMXA_GROUP);
+    }
+
     return amxa_group == NULL ? 0 : amxa_group->gr_gid;
 }
