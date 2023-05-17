@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.26 - 2023-05-17(09:48:07 +0000)
+
+### Fixes
+
+- [HTTPManager][Login][acl-manager] After firstboot acl group doesn't exist
+
 ## Release v0.8.25 - 2023-05-10(11:13:18 +0000)
 
 ### Changes
