@@ -75,9 +75,6 @@
 static struct group* amxa_group = NULL;
 static struct passwd* amxa_pwd = NULL;
 
-CONSTRUCTOR static void amxa_utils_get_owner_and_group(void) {
-}
-
 void branch_add_bitmask(amxc_var_t* current_branch, uint32_t bitmask) {
     amxc_string_t string_mask;
     amxc_var_t* acls = NULL;

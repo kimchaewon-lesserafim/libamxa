@@ -214,7 +214,11 @@ static void amxa_validate_operate_search_path(amxb_bus_ctx_t* ctx,
     amxc_var_init(&resolved);
     amxb_resolve(ctx, search_path, &resolved);
     if(amxc_var_type_of(&resolved) == AMXC_VAR_ID_NULL) {
-        amxa_operate_add_result(retval, amxd_path_get(search_path, AMXD_OBJECT_TERMINATE), amxd_status_object_not_found);
+        if(!amxa_command_is_supported(ctx, amxd_path_get(search_path, AMXD_OBJECT_TERMINATE), method)) {
+            amxa_operate_add_result(retval, amxd_path_get(search_path, AMXD_OBJECT_TERMINATE), amxd_status_not_supported);
+        } else {
+            amxa_operate_add_result(retval, amxd_path_get(search_path, AMXD_OBJECT_TERMINATE), amxd_status_object_not_found);
+        }
         goto exit;
     }
     amxa_validate_operate_impl(ctx, search_path, &resolved, method, acl_file, retval);
@@ -240,16 +244,15 @@ amxc_var_t* amxa_validate_operate(amxb_bus_ctx_t* ctx,
 
     amxc_var_set_type(retval, AMXC_VAR_ID_LIST);
 
-    if(!amxa_command_is_supported(ctx, obj_path, method)) {
-        amxa_operate_add_result(retval, obj_path, amxd_status_not_supported);
-        goto exit;
-    }
-
     if(amxd_path_is_search_path(&path)) {
         amxa_validate_operate_search_path(ctx, &path, method, acl_file, retval);
     } else {
         if(!amxa_object_is_instantiated(ctx, obj_path)) {
-            amxa_operate_add_result(retval, obj_path, amxd_status_object_not_found);
+            if(!amxa_command_is_supported(ctx, obj_path, method)) {
+                amxa_operate_add_result(retval, obj_path, amxd_status_not_supported);
+            } else {
+                amxa_operate_add_result(retval, obj_path, amxd_status_object_not_found);
+            }
             goto exit;
         }
         amxa_validate_operate_impl(ctx, &path, NULL, method, acl_file, retval);
