@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.8.27 - 2023-05-23(07:06:06 +0000)
+
+### Changes
+
+- [USP] Must be able to call methods with named path
+
 ## Release v0.8.26 - 2023-05-17(09:48:07 +0000)
 
 ### Fixes
