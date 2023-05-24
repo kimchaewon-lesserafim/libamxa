@@ -71,5 +71,7 @@ int test_amxa_teardown(void** state);
 
 amxb_bus_ctx_t* test_amxa_get_bus_ctx(void);
 amxd_dm_t* test_amxa_get_dm(void);
+amxo_parser_t* test_amxa_get_parser(void);
+bool test_verify_data(const amxc_var_t* data, const char* field, const char* value);
 
 #endif // __TEST_AMXA_COMMON_H__

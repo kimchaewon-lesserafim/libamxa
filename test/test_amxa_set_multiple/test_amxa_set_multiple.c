@@ -93,22 +93,20 @@ const uint32_t AMXA_PERMIT_CMD_EVT_ALL = AMXA_PERMIT_CMD_INFO | AMXA_PERMIT_OPER
 
 static const char* acl_file = "set_rules_merged.json";
 
-static bool test_verify_data(const amxc_var_t* data, const char* field, const char* value) {
-    bool rv = false;
-    char* field_value = NULL;
-    amxc_var_t* field_data = GETP_ARG(data, field);
+int test_amxa_set_setup(UNUSED void** state) {
+    amxc_var_t* data = NULL;
 
-    printf("Verify event data: check field [%s] contains [%s]\n", field, value);
-    fflush(stdout);
-    assert_non_null(field_data);
+    test_amxa_setup(NULL);
 
-    field_value = amxc_var_dyncast(cstring_t, field_data);
-    assert_non_null(field_data);
+    data = data_from_json("set_rules.json");
+    assert_int_equal(amxa_merge_rules(data, acl_file), 0);
+    amxc_var_delete(&data);
 
-    rv = (strcmp(field_value, value) == 0);
+    return 0;
+}
 
-    free(field_value);
-    return rv;
+int test_amxa_set_teardown(UNUSED void** state) {
+    return test_amxa_teardown(NULL);
 }
 
 void test_set_multiple_fails_with_invalid_input(UNUSED void** state) {

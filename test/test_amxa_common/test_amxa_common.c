@@ -87,10 +87,10 @@
 static amxb_bus_ctx_t* bus_ctx = NULL;
 static amxd_dm_t dm;
 static amxo_parser_t parser;
+static const char* odl_config = "../test_amxa_common/test_config.odl";
 static const char* odl_root = "../reference-dm/dhcpv4_root.odl";
 static const char* odl_defaults = "dhcpv4_defaults.odl";
 static const char* phonebook_definition = "../reference-dm/phonebook_definition.odl";
-static const char* acl_file = "set_rules_merged.json";
 
 static void handle_events(void) {
     printf("Handling events ");
@@ -106,7 +106,6 @@ static void connection_read(UNUSED int fd, UNUSED void* priv) {
 
 int test_amxa_setup(UNUSED void** state) {
     amxd_object_t* root_obj = NULL;
-    amxc_var_t* data = NULL;
 
     assert_int_equal(amxd_dm_init(&dm), amxd_status_ok);
     assert_int_equal(amxo_parser_init(&parser), 0);
@@ -115,6 +114,7 @@ int test_amxa_setup(UNUSED void** state) {
     root_obj = amxd_dm_get_root(&dm);
     assert_non_null(root_obj);
 
+    assert_int_equal(amxo_parser_parse_file(&parser, odl_config, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_root, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_defaults, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, phonebook_definition, root_obj), 0);
@@ -124,10 +124,6 @@ int test_amxa_setup(UNUSED void** state) {
     amxb_register(bus_ctx, &dm);
 
     handle_events();
-
-    data = data_from_json("set_rules.json");
-    assert_int_equal(amxa_merge_rules(data, acl_file), 0);
-    amxc_var_delete(&data);
 
     return 0;
 }
@@ -148,4 +144,26 @@ amxb_bus_ctx_t* test_amxa_get_bus_ctx(void) {
 
 amxd_dm_t* test_amxa_get_dm(void) {
     return &dm;
+}
+
+amxo_parser_t* test_amxa_get_parser(void) {
+    return &parser;
+}
+
+bool test_verify_data(const amxc_var_t* data, const char* field, const char* value) {
+    bool rv = false;
+    char* field_value = NULL;
+    amxc_var_t* field_data = GETP_ARG(data, field);
+
+    printf("Verify event data: check field [%s] contains [%s]\n", field, value);
+    fflush(stdout);
+    assert_non_null(field_data);
+
+    field_value = amxc_var_dyncast(cstring_t, field_data);
+    assert_non_null(field_data);
+
+    rv = (strcmp(field_value, value) == 0);
+
+    free(field_value);
+    return rv;
 }

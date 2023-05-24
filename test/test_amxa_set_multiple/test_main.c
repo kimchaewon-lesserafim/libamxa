@@ -64,7 +64,6 @@
 #include <cmocka.h>
 
 #include "test_amxa_set_multiple.h"
-#include "test_amxa_common.h"
 
 int main(void) {
     const struct CMUnitTest tests[] = {
@@ -81,5 +80,5 @@ int main(void) {
         cmocka_unit_test(test_set_multiple_optional_with_search_path_partial),
         cmocka_unit_test(test_set_multiple_allowed_same_paths),
     };
-    return cmocka_run_group_tests(tests, test_amxa_setup, test_amxa_teardown);
+    return cmocka_run_group_tests(tests, test_amxa_set_setup, test_amxa_set_teardown);
 }

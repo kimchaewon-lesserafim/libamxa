@@ -7,7 +7,7 @@
         object IPv4Address[] {
             counted with IPv4AddressNumberOfEntries;
 
-            %read-only string IPAddress;
+            %unique %key string IPAddress;
             %read-only datetime LeaseTimeRemaining;
         }
 

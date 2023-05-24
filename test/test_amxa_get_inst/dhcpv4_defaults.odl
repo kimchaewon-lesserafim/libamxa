@@ -1,0 +1,42 @@
+%populate {
+    object DHCPv4.Client {
+        instance add (0, "cpe-client-1");
+        instance add (0, "cpe-client-2");
+        instance add (0, "cpe-client-3");
+        instance add (0, "test-client-1") {
+            object SentOption {
+                instance add (0, "test-option-1");
+            }
+        }
+    }
+    object DHCPv4.Client {
+        instance add (0, "test-client-2") {
+            object SentOption {
+                instance add (0, "test-option-1");
+            }
+        }
+    }
+    object DHCPv4.Relay.Forwarding {
+        instance add (0, "forwarding-1");
+    }
+    object DHCPv4.Relay.Forwarding {
+        instance add (0, "forwarding-2");
+    }
+
+    object DHCPv4.Server.Pool {
+        instance add (0, "cpe-LAN") {
+            object Client {
+                instance add (0, "cpe-client-1") {
+                    object IPv4Address {
+                        instance add (0, "cpe-ip-1", IPAddress = "123.456.789.0");
+                        instance add (0, "cpe-ip-2", IPAddress = "0.0.0.0");
+                    }
+                }
+            }
+            object StaticAddress {
+                instance add (0, "cpe-address-1");
+            }
+        }
+    }
+
+}

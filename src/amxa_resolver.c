@@ -187,47 +187,14 @@ exit:
     amxd_path_clean(&current_path);
 }
 
-/* Returns true if last part of search path is a wild card or a search path with brackets [] */
-static bool path_ends_with_sp_or_wc(const char* search_path) {
-    amxd_path_t path;
-    amxd_path_init(&path, search_path);
-    bool res = false;
-    char* last = amxd_path_get_last(&path, false);
-    if((last[0] == '*') || (last[0] == '[')) {
-        res = true;
-    }
-
-    free(last);
-    amxd_path_clean(&path);
-    return res;
-}
-
-/* Returns true if last part of path is an instance number */
-static bool path_ends_with_index(const char* obj_path) {
-    regex_t regex;
-    bool res = false;
-    int status = -1;
-
-    regcomp(&regex, "^.*[0-9]+\\.$", REG_EXTENDED);
-    status = regexec(&regex, obj_path, 0, NULL, 0);
-    if(status == 0) {
-        res = true;
-    }
-
-    regfree(&regex);
-    return res;
-}
-
-static void remove_inst_from_path(amxc_string_t* resolved_path) {
-    amxd_path_t path;
-    amxd_path_init(&path, amxc_string_get(resolved_path, 0));
-    free(amxd_path_get_last(&path, true));
-    amxc_string_reset(resolved_path);
-    amxc_string_setf(resolved_path, "%s", amxd_path_get(&path, AMXD_OBJECT_TERMINATE));
-
-    amxd_path_clean(&path);
-}
-
+/**
+   If the ACL permissions are applied to a search path, it is important that they are applied to
+   the resolved objects at the same depth as the search path. However, if the provided path is
+   a search path that ends in a multi-instance object, the resolved path will have a higher depth
+   (the depth of the resolved instance is added). Therefore this function will compute the depth
+   of the original search path and the resolved paths and will reduce the length of the resolved
+   path if needed.
+ */
 static void resolve_path_and_update_rules(amxb_bus_ctx_t* ctx,
                                           amxc_var_t* root,
                                           const char* search_path,
@@ -237,11 +204,11 @@ static void resolve_path_and_update_rules(amxb_bus_ctx_t* ctx,
     uint32_t bitmask = 0;
     uint32_t order = 0;
     const char* param = NULL;
-    bool ends_with_search = path_ends_with_sp_or_wc(search_path);
-    bool ends_with_inst = false;
+    int sp_depth = 0;
 
     amxc_var_init(&resolved);
     amxd_path_init(&path, search_path);
+    sp_depth = amxd_path_get_depth(&path);
 
     // Try to resolve object path
     amxb_resolve(ctx, &path, &resolved);
@@ -259,16 +226,26 @@ static void resolve_path_and_update_rules(amxb_bus_ctx_t* ctx,
     order = GET_UINT32(branch, "\%Order");
 
     amxc_var_for_each(var, (&resolved)) {
-        amxc_string_t resolved_path;
-        amxc_string_init(&resolved_path, 0);
-        amxc_string_setf(&resolved_path, "%s%s", amxc_var_constcast(cstring_t, var),
-                         param == NULL ? "" : param);
-        ends_with_inst = path_ends_with_index(amxc_string_get(&resolved_path, 0));
-        if(!ends_with_search && ends_with_inst) {
-            remove_inst_from_path(&resolved_path);
+        amxd_path_t resolved_path;
+        int resolved_depth = 0;
+
+        amxd_path_init(&resolved_path, NULL);
+        amxd_path_setf(&resolved_path, false, "%s%s", amxc_var_constcast(cstring_t, var), param == NULL ? "" : param);
+        resolved_depth = amxd_path_get_depth(&resolved_path);
+        while(resolved_depth > sp_depth) {
+            char* last = amxd_path_get_last(&resolved_path, true);
+            free(last);
+            resolved_depth--;
         }
-        add_or_update_resolved_path(root, amxc_string_get(&resolved_path, 0), order, bitmask);
-        amxc_string_clean(&resolved_path);
+
+        if(param != NULL) {
+            char* param_path = amxd_path_get_param_path(&resolved_path);
+            add_or_update_resolved_path(root, param_path, order, bitmask);
+            free(param_path);
+        } else {
+            add_or_update_resolved_path(root, amxd_path_get(&resolved_path, AMXD_OBJECT_TERMINATE), order, bitmask);
+        }
+        amxd_path_clean(&resolved_path);
     }
 
 exit:

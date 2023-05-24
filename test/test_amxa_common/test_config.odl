@@ -1,0 +1,3 @@
+%config {
+    acl_dir = "./acl_dir";
+}

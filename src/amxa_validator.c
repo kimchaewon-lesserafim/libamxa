@@ -200,12 +200,9 @@ exit:
     return ret;
 }
 
-// It is possible that an object in the get response does not have parameters. It should only be
-// filtered out when at least one parameter was removed from it
-static bool amxa_filter_response_params(amxc_var_t* entry,
+static void amxa_filter_response_params(amxc_var_t* entry,
                                         const char* object_path,
                                         amxc_llist_t* filters) {
-    bool filtered_at_least_one = false;
     amxc_var_for_each(param, entry) {
         const char* param_name = amxc_var_key(param);
         bool allowed = false;
@@ -214,10 +211,8 @@ static bool amxa_filter_response_params(amxc_var_t* entry,
         if(!allowed) {
             amxc_htable_it_take(&param->hit);
             amxc_var_delete(&param);
-            filtered_at_least_one = true;
         }
     }
-    return filtered_at_least_one;
 }
 
 static int amxa_filter_gsdm_params(const char* requested_path,
@@ -594,17 +589,17 @@ int amxa_filter_get_resp(amxc_var_t* response, amxc_llist_t* filters) {
             amxc_htable_it_take(&entry->hit);
             amxc_var_delete(&entry);
         } else {
-            const amxc_htable_t* table = amxc_var_constcast(amxc_htable_t, entry);
-            bool filtered_at_least_one = amxa_filter_response_params(entry, object_path, filters);
-            if(filtered_at_least_one && amxc_htable_is_empty(table)) {
-                amxc_var_delete(&entry);
-            }
+            amxa_filter_response_params(entry, object_path, filters);
         }
     }
 
     retval = 0;
 exit:
     return retval;
+}
+
+int amxa_filter_get_inst_resp(amxc_var_t* response, amxc_llist_t* filters) {
+    return amxa_filter_get_resp(response, filters);
 }
 
 bool amxa_is_get_allowed(amxc_llist_t* filters, const char* requested_path) {
@@ -629,6 +624,10 @@ bool amxa_is_get_allowed(amxc_llist_t* filters, const char* requested_path) {
     allowed = true;
 exit:
     return allowed;
+}
+
+bool amxa_is_get_inst_allowed(amxc_llist_t* filters, const char* requested_path) {
+    return amxa_is_get_allowed(filters, requested_path);
 }
 
 bool amxa_is_get_param_allowed(const char* object, const char* param, amxc_llist_t* filters) {

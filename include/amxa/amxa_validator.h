@@ -156,6 +156,27 @@ int amxa_filter_get_resp(amxc_var_t* response, amxc_llist_t* filters);
 /**
    @ingroup amxa_validator
    @brief
+   Filter out instances and key parameters from a get instances response that the requester does not
+   have access to.
+
+   A get instances operation can be executed with amxb_get_instances, but might need to be filtered
+   out based on the access rights. This function takes as input the return variant of an
+   amxb_get_instances and the filters retrieved with @ref amxa_get_filters to filter out all
+   instances and key parameters from the get instances response that the requester does not have
+   access to.
+
+   @param response get instances response obtained from amxb_get_instances
+   @param filters list of filters that must be applied to the get instances response
+
+   @return
+   0 in case of success, -1 in case of error
+ */
+
+int amxa_filter_get_inst_resp(amxc_var_t* response, amxc_llist_t* filters);
+
+/**
+   @ingroup amxa_validator
+   @brief
    Filter out meta-information about supported objects, parameters, commands and events from a get
    supported dm response that the requester does not have access to.
 
@@ -191,6 +212,23 @@ int amxa_filter_get_supported_resp(const char* requested_path,
    @return true if the get operation is allowed, false if the operation is not allowed
  */
 bool amxa_is_get_allowed(amxc_llist_t* filters, const char* requested_path);
+
+/**
+   @ingroup amxa_validator
+   @brief
+   Validates whether a get instances request for a given requested path is allowed.
+
+   Uses the resulting filters from @ref amxa_get_filters to validate whether a get instances request
+   is allowed for the provided path. Even if the get instances is allowed, the response should still
+   be filtered with @ref amxa_filter_get_inst_resp because it is possible that the requester does
+   not have access to subobjects
+
+   @param filters list of filters obtained with @ref amxa_get_filters
+   @param requested_path requested path for the get operation
+
+   @return true if the get instances operation is allowed, false if the operation is not allowed
+ */
+bool amxa_is_get_inst_allowed(amxc_llist_t* filters, const char* requested_path);
 
 /**
    @ingroup amxa_validator

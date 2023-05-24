@@ -83,7 +83,7 @@
 
 #define UNUSED __attribute__((unused))
 
-
+static const char* acl_file = "set_rules_merged.json";
 
 static amxc_var_t* test_invoke_get(void) {
     amxd_dm_t* dm = test_amxa_get_dm();
@@ -106,6 +106,21 @@ static amxc_var_t* test_invoke_get(void) {
 
     amxc_var_clean(&args);
     return get_resp;
+}
+
+int test_amxa_get_setup(UNUSED void** state) {
+    amxc_var_t* data = NULL;
+
+    test_amxa_setup(NULL);
+
+    data = data_from_json("set_rules.json");
+    assert_int_equal(amxa_merge_rules(data, acl_file), 0);
+    amxc_var_delete(&data);
+    return 0;
+}
+
+int test_amxa_get_teardown(UNUSED void** state) {
+    return test_amxa_teardown(NULL);
 }
 
 void test_amxa_filter_get_resp_invalid(UNUSED void** state) {

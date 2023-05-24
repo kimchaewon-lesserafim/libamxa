@@ -71,6 +71,7 @@ extern "C"
 #include <amxa/amxa_permissions.h>
 
 #include <amxa/amxa_get.h>
+#include <amxa/amxa_get_instances.h>
 #include <amxa/amxa_set.h>
 
 #ifdef __cplusplus

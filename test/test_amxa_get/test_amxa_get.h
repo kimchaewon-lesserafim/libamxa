@@ -61,6 +61,9 @@
 #ifndef __TEST_AMXA_GET_H__
 #define __TEST_AMXA_GET_H__
 
+int test_amxa_get_setup(void** state);
+int test_amxa_get_teardown(void** state);
+
 void test_amxa_filter_get_resp_invalid(void** state);
 void test_amxa_filter_get_resp_full(void** state);
 void test_amxa_filter_get_resp_instances(void** state);

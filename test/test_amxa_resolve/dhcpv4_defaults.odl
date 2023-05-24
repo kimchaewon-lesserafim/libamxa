@@ -9,12 +9,8 @@
             object Client {
                 instance add (0, "cpe-client-1") {
                     object IPv4Address {
-                        instance add (0, "cpe-ip-1") {
-                            parameter IPAddress = "123.456.789.0";
-                        }
-                        instance add (0, "cpe-ip-2") {
-                            parameter IPAddress = "0.0.0.0";
-                        }
+                        instance add (0, "cpe-ip-1", IPAddress = "123.456.789.0");
+                        instance add (0, "cpe-ip-2", IPAddress = "0.0.0.0");
                     }
                 }
             }
