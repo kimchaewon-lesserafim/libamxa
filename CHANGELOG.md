@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.9.0 - 2023-05-24(20:31:32 +0000)
+
+### New
+
+- [Security][USP] Add ACLs for get instances to USP agent
+
 ## Release v0.8.28 - 2023-05-24(15:14:39 +0000)
 
 ### Changes
