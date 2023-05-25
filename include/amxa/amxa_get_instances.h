@@ -132,7 +132,13 @@ extern "C"
    @param ret will contain the objects and their keys
    @param timeout in seconds
 
-   @return 0 when successful, any other value indicates an error.
+   @return
+    - amxd_status_ok -> when the operation was successful
+    - amxd_status_not_supported -> when the path cannot be found in the supported data model or
+      the input is invalid
+    - amxd_status_not_a_template -> when the requested path is not a multi-instance object
+    - amxd_status_not_instantiated -> when the template object is not found in the instantiated data model
+    - amxd_status_permission_denied -> when the operation is not allowed for the provided acl_file
  */
 int amxa_get_instances(amxb_bus_ctx_t* bus_ctx,
                        const char* object,

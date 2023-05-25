@@ -67,5 +67,9 @@ int test_amxa_get_inst_teardown(void** state);
 void test_cannot_get_client_insts(void** state);
 void test_can_get_server_pool_inst_partially(void** state);
 void test_cannot_get_keys(void** state);
+void test_amxa_get_instances_invalid_input(void** state);
+void test_amxa_get_instances_not_supported(void** state);
+void test_amxa_get_instances_not_a_template(void** state);
+void test_amxa_get_instances_not_instantiated(void** state);
 
 #endif // __TEST_AMXA_GET_INST_H__

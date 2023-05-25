@@ -201,3 +201,51 @@ void test_cannot_get_keys(UNUSED void** state) {
 
     amxc_var_clean(&ret);
 }
+
+void test_amxa_get_instances_invalid_input(UNUSED void** state) {
+    amxb_bus_ctx_t* ctx = test_amxa_get_bus_ctx();
+    const char* object = "DHCPv4.Client.";
+    amxc_var_t ret;
+
+    amxc_var_init(&ret);
+
+    assert_int_equal(amxa_get_instances(NULL, NULL, NULL, 0, NULL, 0), amxd_status_not_supported);
+    assert_int_equal(amxa_get_instances(ctx, NULL, NULL, 0, NULL, 0), amxd_status_not_supported);
+    assert_int_equal(amxa_get_instances(ctx, "", NULL, 0, NULL, 0), amxd_status_not_supported);
+    assert_int_equal(amxa_get_instances(ctx, object, NULL, 0, NULL, 0), amxd_status_not_supported);
+    assert_int_equal(amxa_get_instances(ctx, object, "", 0, NULL, 0), amxd_status_not_supported);
+    assert_int_equal(amxa_get_instances(ctx, object, amxc_string_get(&acl_file, 0), 0, NULL, 0), amxd_status_not_supported);
+    assert_int_equal(amxa_get_instances(ctx, object, "not-a-file", 0, &ret, 0), amxd_status_permission_denied);
+
+    amxc_var_clean(&ret);
+}
+
+void test_amxa_get_instances_not_supported(UNUSED void** state) {
+    amxb_bus_ctx_t* ctx = test_amxa_get_bus_ctx();
+    const char* object = "DHCPv6.Client.*.";
+    amxc_var_t ret;
+
+    amxc_var_init(&ret);
+    assert_int_equal(amxa_get_instances(ctx, object, amxc_string_get(&acl_file, 0), 0, &ret, 0), amxd_status_not_supported);
+    amxc_var_clean(&ret);
+}
+
+void test_amxa_get_instances_not_a_template(UNUSED void** state) {
+    amxb_bus_ctx_t* ctx = test_amxa_get_bus_ctx();
+    const char* object = "DHCPv4.Server.";
+    amxc_var_t ret;
+
+    amxc_var_init(&ret);
+    assert_int_equal(amxa_get_instances(ctx, object, amxc_string_get(&acl_file, 0), 0, &ret, 0), amxd_status_not_a_template);
+    amxc_var_clean(&ret);
+}
+
+void test_amxa_get_instances_not_instantiated(UNUSED void** state) {
+    amxb_bus_ctx_t* ctx = test_amxa_get_bus_ctx();
+    const char* object = "DHCPv4.Server.Pool.10.Client.";
+    amxc_var_t ret;
+
+    amxc_var_init(&ret);
+    assert_int_equal(amxa_get_instances(ctx, object, amxc_string_get(&acl_file, 0), 0, &ret, 0), amxd_status_not_instantiated);
+    amxc_var_clean(&ret);
+}

@@ -70,6 +70,10 @@ int main(void) {
         cmocka_unit_test(test_cannot_get_client_insts),
         cmocka_unit_test(test_can_get_server_pool_inst_partially),
         cmocka_unit_test(test_cannot_get_keys),
+        cmocka_unit_test(test_amxa_get_instances_invalid_input),
+        cmocka_unit_test(test_amxa_get_instances_not_supported),
+        cmocka_unit_test(test_amxa_get_instances_not_a_template),
+        cmocka_unit_test(test_amxa_get_instances_not_instantiated),
     };
     return cmocka_run_group_tests(tests, test_amxa_get_inst_setup, test_amxa_get_inst_teardown);
 }

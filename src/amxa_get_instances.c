@@ -76,6 +76,37 @@
 #include "amxa_utils_priv.h"
 #include "amxa/amxa_get_instances.h"
 
+/**
+   If not supported -> return amxd_status_not_supported
+   If not a template -> return amxd_status_not_a_template
+   If templated object not found in instantiated data model -> return amxd_status_not_instantiated
+ */
+static int amxa_get_instances_check_object(amxb_bus_ctx_t* bus_ctx, const char* object) {
+    amxd_path_t path;
+    char* supported_path = NULL;
+    amxc_var_t ret;
+    int retval = -1;
+
+    amxd_path_init(&path, object);
+    amxc_var_init(&ret);
+
+    supported_path = amxd_path_build_supported_path(&path);
+    retval = amxb_get_supported(bus_ctx, supported_path, AMXB_FLAG_FIRST_LVL, &ret, 5);
+    when_failed_status(retval, exit, retval = amxd_status_not_supported);
+    when_false_status(GETP_BOOL(&ret, "0.0.is_multi_instance"), exit,
+                      retval = amxd_status_not_a_template);
+    when_true_status(amxd_path_is_search_path(&path), exit, retval = amxd_status_ok);
+
+    retval = amxb_get(bus_ctx, object, 0, &ret, 5);
+    when_true_status(retval != 0, exit, retval = amxd_status_not_instantiated);
+
+exit:
+    free(supported_path);
+    amxc_var_clean(&ret);
+    amxd_path_clean(&path);
+    return retval;
+}
+
 int amxa_get_instances(amxb_bus_ctx_t* bus_ctx,
                        const char* object,
                        const char* acl_file,
@@ -86,27 +117,35 @@ int amxa_get_instances(amxb_bus_ctx_t* bus_ctx,
     char* fixed_part = NULL;
     amxc_llist_t filters;
     amxd_path_t path;
-    int rv = -1;
+    int rv = amxd_status_not_supported;
     bool allowed = false;
 
     amxc_llist_init(&filters);
     amxd_path_init(&path, object);
 
+    when_null(bus_ctx, exit);
+    when_str_empty(object, exit);
+    when_str_empty(acl_file, exit);
+    when_null(ret, exit);
+
+    rv = amxa_get_instances_check_object(bus_ctx, object);
+    when_failed(rv, exit);
+
     acls = amxa_parse_files(acl_file);
-    when_null(acls, exit);
+    when_null_status(acls, exit, rv = amxd_status_permission_denied);
 
     fixed_part = amxd_path_get_fixed_part(&path, false);
     rv = amxa_resolve_search_paths(bus_ctx, acls, fixed_part);
-    when_failed(rv, exit);
+    when_failed_status(rv, exit, rv = amxd_status_permission_denied);
 
     rv = amxa_get_filters(acls, AMXA_PERMIT_GET_INST, &filters, fixed_part);
-    when_failed(rv, exit);
+    when_failed_status(rv, exit, rv = amxd_status_permission_denied);
 
     allowed = amxa_is_get_inst_allowed(&filters, fixed_part);
     when_false_status(allowed, exit, rv = amxd_status_permission_denied);
 
     rv = amxb_get_instances(bus_ctx, object, depth, ret, timeout);
-    when_false_status(allowed, exit, rv = -1);
+    when_false_status(allowed, exit, rv = amxd_status_not_instantiated);
 
     amxa_filter_get_inst_resp(ret, &filters);
 
