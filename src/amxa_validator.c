@@ -275,9 +275,9 @@ exit:
     return retval;
 }
 
-static int amxa_filter_gsdm_cmds(const char* requested_path,
-                                 amxc_var_t* response,
-                                 amxc_var_t* acl_rules) {
+static int amxa_filter_gsdm_cmds_events(const char* requested_path,
+                                        amxc_var_t* response,
+                                        amxc_var_t* acl_rules) {
     amxc_llist_t filters;
     int retval = -1;
 
@@ -293,8 +293,10 @@ static int amxa_filter_gsdm_cmds(const char* requested_path,
 
         remove = starts_with_path(object_path, &filters);
         if(remove) {
-            amxc_var_t* supported_cmds = GET_ARG(entry, "supported_commands");
-            amxc_var_delete(&supported_cmds);
+            amxc_var_t* supported = GET_ARG(entry, "supported_commands");
+            amxc_var_delete(&supported);
+            supported = GET_ARG(entry, "supported_events");
+            amxc_var_delete(&supported);
         }
     }
 
@@ -666,7 +668,7 @@ int amxa_filter_get_supported_resp(const char* requested_path,
     when_failed(retval, exit);
     retval = amxa_filter_gsdm_obj(requested_path, first, acl_rules);
     when_failed(retval, exit);
-    retval = amxa_filter_gsdm_cmds(requested_path, first, acl_rules);
+    retval = amxa_filter_gsdm_cmds_events(requested_path, first, acl_rules);
     when_failed(retval, exit);
 
     retval = 0;

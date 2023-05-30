@@ -111,6 +111,7 @@ static amxc_var_t* test_invoke_get_supported(bool functions,
     amxc_var_add_key(bool, &args, "parameters", parameters);
     amxc_var_add_key(bool, &args, "events", events);
     amxc_var_add_key(bool, &args, "first_level_only", first_level);
+    amxc_var_add_key(bool, &args, "access", AMXB_PUBLIC);
     assert_int_equal(amxd_object_invoke_function(dhcpv4, "_get_supported", &args, ret), 0);
 
     amxc_var_clean(&args);
@@ -171,6 +172,10 @@ void test_amxa_filter_get_supported_resp(UNUSED void** state) {
     assert_null(GETP_ARG(first, "'DHCPv4.Client.{i}.DummyOne.'.supported_commands"));
     assert_null(GETP_ARG(first, "'DHCPv4.Client.{i}.DummyOne.DummyTwo.'.supported_commands"));
     assert_null(GETP_ARG(first, "'DHCPv4.Client.{i}.DummyOne.DummyTwo.DummyInst.{i}.'.supported_commands"));
+    assert_null(GETP_ARG(first, "'DHCPv4.Client.{i}.'.supported_events"));
+    assert_null(GETP_ARG(first, "'DHCPv4.Client.{i}.DummyOne.'.supported_events"));
+    assert_null(GETP_ARG(first, "'DHCPv4.Client.{i}.DummyOne.DummyTwo.'.supported_events"));
+    assert_null(GETP_ARG(first, "'DHCPv4.Client.{i}.DummyOne.DummyTwo.DummyInst.{i}.'.supported_events"));
 
     assert_non_null(GETP_ARG(first, "'DHCPv4.Server.'"));
     assert_non_null(GETP_ARG(first, "'DHCPv4.Server.Pool.{i}.'"));
