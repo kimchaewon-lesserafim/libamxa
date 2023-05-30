@@ -35,7 +35,7 @@ To validate the ACLs, a USP agent will need the following things:
 
 - Access control lists (ACLs). 
 - This library as it contains the needed APIs for validating ACLs.
-- The acl-manager, which is responsible for merging ACL files into a single source of truth (more on this later).
+- The [acl-manager](https://gitlab.com/prpl-foundation/components/ambiorix/applications/acl-manager), which is responsible for merging ACL files into a single source of truth (more on this later).
 
 ### Access control lists (ACLs)
 
@@ -187,7 +187,7 @@ Now that you understand what ACL files look like, it is important to know how th
 to the different roles. By default 4 roles will be defined:
 
 - An "admin" role: it must be possible to do everything the UI is capable of
-- A "guest" role: currently defined to have only read access.
+- A "guest" role: has no access by default, but can be used for demo purposes
 - An "operator" role: this role must be able to do everything
 - An "untrusted" role: it must be able to log in (and display some very generic information)"
 
@@ -216,15 +216,26 @@ guaranteed to be a writable directory on the devices we use. It will merge files
 single file in `/cfg/etc/acl/merged/<role>.json`, which can be used to verify access rights for the
 role.
 
-At any time, these rules can be updated by adding extra ACL files or new instances in the
-`ControllerTrust` data model.
+At any time, these rules can be updated by adding extra ACL files to `/cfg/etc/acl/` or new instances in the
+`ControllerTrust` data model (which will in turn add ACL files to `/cfg/etc/acl/`).
+
+> NOTE:  
+> At compile time/install time all known ACL files are installed to the `/etc/acl/<role>/` directory,
+> which is a reboot persistent directory. Depending on the embedded target and chosen filesystem,
+> the directory will be read-only. Because the `/cfg/` directory is writable on all devices we use,
+> all ACL files are copied here on startup of the `acl-manager`. If anything is added dynamically at
+> runtime, it should also be added to `/cfg/etc/acl/<role>/`.
+
+> NOTE:  
+> `/etc/acl/` and `/cfg/etc/acl/` are the default directories used for ACL files. It is recommended
+> to make these paths configurable, similar to how it was done for the [acl-manager](https://gitlab.com/prpl-foundation/components/ambiorix/applications/acl-manager/-/blob/main/odl/acl-manager.odl).
 
 Whenever something changes, the correct access rights need to be recalculated because these changes
 could override any of the existing rules. Therefore, the `acl-manager` will monitor the acl
 directories and recalculate the master acl file for a role every time a file is changed, added or
 removed. Instead of collecting and merging the access rules every time a request arrives, it is only
-done once at boot time and only repeated if something changes. This simplifies ACL verification to a
-simple look-up in a file (after search paths have been resolved).
+done once at boot time and repeated if something changes. This simplifies ACL verification to a
+quick look-up in a file (after search paths have been resolved).
 
 #### Resolving search paths
 
@@ -236,7 +247,7 @@ makes it impossible to resolve this search path in advance. It can only be resol
 for `Device.WiFi.Radio.` arrives.
 
 So the master ACL file for each role can contain search paths that need to be resolved before you
-can figure out if the requester has the right permissions. To minimize the overhead introduced by
+can figure out if the requestor has the right permissions. To minimize the overhead introduced by
 search paths, they will only be resolved for paths starting from a root path. In other words, if
 a request arrives for `Device.WiFi.` or one of its child objects, then search paths will only be
 resolved if they start with `Device.WiFi.`.
@@ -253,15 +264,16 @@ discussed.
 - Reading the acls can be done with [amxa_parse_files](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxa/-/blob/main_v0.4.12/include/amxa/amxa_merger.h#L94). This function will return a variant of type hash table with the information of the master ACL file.
 - The ACLs can contain search paths and these need to be resolved whenever a data model operation is done. We are dealing with dynamic data models, so these search paths can resolve to different objects at different moments in time. Resolving search paths can be done with the function [amxa_resolve_search_paths](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxa/-/blob/main_v0.4.12/include/amxa/amxa_resolver.h#L106).
 - The next step is figuring out which data models the current role has access to. This depends on the operation that needs to be executed (get/set/...). `libamxa` provides a function [amxa_get_filters](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxa/-/blob/main_v0.4.12/include/amxa/amxa_validator.h#L131) to get a list of objects that need to be filtered from a request or response. It takes a `bitmask` as input argument which is different for the available operations. For a `get` operation it would be `AMXA_PERMIT_GET`. A full list of bitmasks will be provided in a table below.
-- In case of a `get` operation, you also need to check if you are allowed to use search paths, which can be done with [amxa_is_search_path_allowed](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxa/-/blob/main_v0.4.12/include/amxa/amxa_validator.h#L105). For some reason, you don't need to check this for the other operations.
+- In case of a `get` operation, you also need to check if you are allowed to use search paths, which can be done with [amxa_is_search_path_allowed](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxa/-/blob/main_v0.4.12/include/amxa/amxa_validator.h#L105). For some reason, you don't need to check this for the other operations (refer to [TR-181](https://usp-data-models.broadband-forum.org/tr-181-2-15-0-usp.html#D.Device:2.Device.LocalAgent.ControllerTrust.Role.{i}.Permission.{i}.InstantiatedObj) for more information).
 - Based on the retrieved filters you need to check whether the operation is allowed. For a `get` this can be done with [amxa_is_get_allowed](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxa/-/blob/main_v0.4.12/include/amxa/amxa_validator.h#L192).
 - If the operation is allowed, you can invoke it with the right `amxb` call, for example is `amxb_get`.
-- In case of a `get` or `get_supported` operation, you also need to filter the output, because it is possible that you had access to certain parameters, but not to others. The ones you don't have access to need to be filtered out with [amxa_filter_get_resp](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxa/-/blob/main_v0.4.12/include/amxa/amxa_validator.h#L153). This is the last step of the ACL verification process, so the remaining output (or error) can be forwarded to the requestor.
+- In case of a `get`, `get_supported` or `get_instances` operation, you also need to filter the output, because it is possible that you had access to certain parameters, but not to others. The ones you don't have access to need to be filtered out with [amxa_filter_get_resp](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxa/-/blob/main_v0.4.12/include/amxa/amxa_validator.h#L153). This is the last step of the ACL verification process, so the remaining output (or error) can be forwarded to the requestor.
 
-Note that we are working on streamlining this process. For a `get` and `set` operation, there already exist API functions to do all of the above steps for you.
+Note that we are working on streamlining this process. For a `get`, `set` and `get_instances` operation, there already exist API functions to do all of the above steps for you.
 
 - [amxa_get](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxa/-/blob/main_v0.4.12/include/amxa/amxa_get.h#L136)
 - [amxa_set_multiple](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxa/-/blob/main_v0.4.12/include/amxa/amxa_set.h#L103)
+- [amxa_get_instances](https://gitlab.com/prpl-foundation/components/ambiorix/libraries/libamxa/-/blob/main_v0.9.1/include/amxa/amxa_get_instances.h#L143)
 
 The other operators will hopefully have similar functions in the near future.
 
@@ -322,6 +334,8 @@ sense to execute a parameter for example.
 ### ACL rules for Get Supported Data Model messages (GSDM)
 
 TODO: Update GSDM validation now that it is possible to invoke a GSDM request on an instance path.
+Before anything can be updated, BBF first needs to decide how this should work. The discussion can
+be followed in [USP-778](https://issues.broadband-forum.org/browse/USP-778).
 
 The `r` flag used in `Param`, `Obj` and `CommandEvent` permissions indicates whether meta-data can
 be read from parameters, objects, commands and events using GSDM messages. Note that the target

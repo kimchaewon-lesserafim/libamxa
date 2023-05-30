@@ -79,7 +79,7 @@
 /**
    If not supported -> return amxd_status_not_supported
    If not a template -> return amxd_status_not_a_template
-   If templated object not found in instantiated data model -> return amxd_status_not_instantiated
+   If template object not found in instantiated data model -> return amxd_status_not_instantiated
  */
 static int amxa_get_instances_check_object(amxb_bus_ctx_t* bus_ctx, const char* object) {
     amxd_path_t path;
@@ -95,7 +95,6 @@ static int amxa_get_instances_check_object(amxb_bus_ctx_t* bus_ctx, const char* 
     when_failed_status(retval, exit, retval = amxd_status_not_supported);
     when_false_status(GETP_BOOL(&ret, "0.0.is_multi_instance"), exit,
                       retval = amxd_status_not_a_template);
-    when_true_status(amxd_path_is_search_path(&path), exit, retval = amxd_status_ok);
 
     retval = amxb_get(bus_ctx, object, 0, &ret, 5);
     when_true_status(retval != 0, exit, retval = amxd_status_not_instantiated);
