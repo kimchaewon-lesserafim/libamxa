@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.10.0 - 2023-06-01(19:46:45 +0000)
+
+### New
+
+- [USP] GSDM events need to be filtered out
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
 ## Release v0.9.2 - 2023-05-30(09:24:18 +0000)
 
 ### Other
