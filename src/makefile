@@ -31,7 +31,11 @@ CFLAGS += -Werror -Wall -Wextra \
 ifeq ($(CC_NAME),g++)
     CFLAGS += -std=c++2a
 else
-	CFLAGS += -Wstrict-prototypes -Wold-style-definition -Wnested-externs -std=gnu11
+	CFLAGS += -Wstrict-prototypes \
+	          -Wold-style-definition \
+			  -Wnested-externs \
+	 		  -Wdeclaration-after-statement \
+			  -std=gnu11
 endif
 
 LDFLAGS += $(STAGING_LIBDIR) -shared -fPIC -lamxc -lamxj -lyajl -lamxd -lamxb

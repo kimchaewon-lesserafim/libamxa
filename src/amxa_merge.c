@@ -157,12 +157,12 @@ static void process_rule(amxc_var_t* tree, acl_rule_t* rule) {
     uint32_t bitmask = 0;
     amxc_string_t* current_str = NULL;
     amxc_string_t full_path;
-    amxc_string_init(&full_path, 0);
     amxc_llist_it_t* current_it = NULL;
     amxc_var_t* branch = NULL;
     amxc_var_t* current_branch = NULL;
     size_t loop_count = 0;
 
+    amxc_string_init(&full_path, 0);
     current_str = amxc_string_from_llist_it(amxc_llist_get_last(rule->parts));
     // If there is nothing behind last dot, then there is no param to add
     if(*amxc_string_get(current_str, 0) == 0) {
@@ -198,9 +198,9 @@ static int split_parts(const char* path, amxc_var_t* var, amxc_llist_t* rule_lis
     int retval = -1;
     amxc_string_split_status_t status = AMXC_STRING_SPLIT_OK;
     amxc_string_t full_path;
-    amxc_string_init(&full_path, 0);
     acl_rule_t* rule = NULL;
 
+    amxc_string_init(&full_path, 0);
     when_failed(acl_rule_new(&rule), exit);
 
     amxc_string_setf(&full_path, "%s", path);
