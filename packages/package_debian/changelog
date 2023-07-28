@@ -1,3 +1,9 @@
+libamxa (0.10.9) unstable; urgency=medium
+
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Fri, 28 Jul 2023 10:15:09 +0000
+
 libamxa (0.10.8) unstable; urgency=medium
 
   * Update dependencies in .gitlab-ci.yml
