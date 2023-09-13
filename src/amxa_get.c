@@ -76,6 +76,54 @@
 #include "amxa_utils_priv.h"
 #include "amxa/amxa_get.h"
 
+static bool prepare_amxa_get(amxb_bus_ctx_t* bus_ctx,
+                             amxc_var_t* acls,
+                             amxc_llist_t* filters,
+                             const char* requested_path) {
+    int rv = -1;
+    bool allowed = false;
+    amxc_llist_t filtered_path;
+
+    amxc_llist_init(&filtered_path);
+    if(filters == NULL) {
+        filters = &filtered_path;
+    }
+    rv = amxa_get_filters(acls, AMXA_PERMIT_GET, filters, requested_path);
+    when_failed(rv, exit);
+
+    allowed = amxa_is_search_path_allowed(bus_ctx, acls, requested_path);
+    when_false(allowed, exit);
+
+    allowed = amxa_is_get_allowed(filters, requested_path);
+    when_false(allowed, exit);
+exit:
+    amxc_llist_clean(&filtered_path, amxc_string_list_it_free);
+    return allowed;
+}
+
+static bool amxa_get_search_path(amxb_bus_ctx_t* bus_ctx,
+                                 amxd_path_t* path,
+                                 amxc_var_t* acls,
+                                 amxc_llist_t* filters) {
+    int rv = -1;
+    bool has_one_path_allowed = false;
+    amxc_var_t resolved_paths;
+
+    amxc_var_init(&resolved_paths);
+    rv = amxb_resolve(bus_ctx, path, &resolved_paths);
+    when_failed(rv, exit);
+    amxc_var_for_each(resolved_path, &resolved_paths) {
+        if(prepare_amxa_get(bus_ctx, acls, NULL, amxc_var_constcast(cstring_t, resolved_path))) {
+            has_one_path_allowed = true;
+        } else {
+            amxc_llist_add_string(filters, amxc_var_constcast(cstring_t, resolved_path));
+        }
+    }
+exit:
+    amxc_var_clean(&resolved_paths);
+    return has_one_path_allowed;
+}
+
 int amxa_get(amxb_bus_ctx_t* bus_ctx,
              const char* object,
              const char* acl,
@@ -99,17 +147,15 @@ int amxa_get(amxb_bus_ctx_t* bus_ctx,
     rv = amxa_resolve_search_paths(bus_ctx, acls, fixed_part);
     when_failed(rv, exit);
 
-    rv = amxa_get_filters(acls, AMXA_PERMIT_GET, &filters, fixed_part);
-    when_failed(rv, exit);
-
-    allowed = amxa_is_search_path_allowed(bus_ctx, acls, amxd_path_get(&path, AMXD_OBJECT_TERMINATE));
-    when_false(allowed, exit);
-
-    allowed = amxa_is_get_allowed(&filters, fixed_part);
+    if(!amxd_path_is_search_path(&path)) {
+        allowed = prepare_amxa_get(bus_ctx, acls, &filters, amxd_path_get(&path, AMXD_OBJECT_TERMINATE));
+    } else {
+        allowed = amxa_get_search_path(bus_ctx, &path, acls, &filters);
+    }
     when_false_status(allowed, exit, rv = -1);
 
     rv = amxb_get(bus_ctx, object, depth, ret, timeout);
-    when_false_status(allowed, exit, rv = -1);
+    when_failed_status(rv, exit, rv = -1);
 
     amxa_filter_get_resp(ret, &filters);
 

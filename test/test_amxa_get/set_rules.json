@@ -16,5 +16,14 @@
     "DHCPv4.Client.*.SentOption.*.Order": {
         "Order": 4,
         "Param": "rwxn"
+    },
+    "DHCPv4.Server.Pool.[Alias=='cpe-LAN'].Client.[Alias=='cpe-client-1'].IPv4Address.[IPAddress=='123.456.789.0'].": {
+        "Order": 4,
+        "Param": "rw-n",
+        "InstantiatedObj": "rw-n",
+        "Obj": "rw-n"
+    },
+    "DHCPv4.Server.": {
+        "Order": 2
     }
 }

@@ -350,6 +350,10 @@ void test_amxa_get(UNUSED void** state) {
     assert_string_equal(GETP_CHAR(&result, "0.'DHCPv4.Client.4.'.Alias"), "test-client-1");
     // Check that client2 is missing
     assert_int_equal(GETP_ARG(&result, "0.'DHCPv4.Client.5.'.Alias"), 0);
+    // Check that wildcard only reply the allowed object
+    amxa_get(bus_ctx, "DHCPv4.Server.Pool.*.Client.*.IPv4Address.*.", "set_rules_merged.json", -1, &result, 5);
+    assert_int_equal(amxc_llist_size(amxc_var_constcast(amxc_llist_t, &result)), 1);
+    assert_string_equal(GETP_CHAR(&result, "0.'DHCPv4.Server.Pool.1.Client.1.IPv4Address.1.'.IPAddress"), "123.456.789.0");
     amxc_var_clean(&result);
 }
 
