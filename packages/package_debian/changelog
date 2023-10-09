@@ -1,3 +1,9 @@
+libamxa (0.10.16) unstable; urgency=medium
+
+  * Update dependencies in .gitlab-ci.yml
+
+ -- Peter DEHERDT <peter.deherdt@softathome.com>  Mon, 09 Oct 2023 07:26:39 +0000
+
 libamxa (0.10.15) unstable; urgency=medium
 
   * Fix license headers in files
