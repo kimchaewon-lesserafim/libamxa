@@ -17,5 +17,11 @@
     "DHCPv4.Client.*.DummyOne.DummyTwo.DummyInst.": {
         "Order": 4,
         "Obj": "-w--"
+    },
+    "DHCPv4.Server.Pool.[Alias=='test-pool'].StaticAddress.": {
+        "Order": 3,
+        "Param": "rw-n",
+        "Obj": "rw-n",
+        "InstantiatedObj": "rw-n"
     }
 }

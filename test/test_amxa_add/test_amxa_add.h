@@ -62,6 +62,7 @@ void test_merge_add(void** state);
 void test_resolve_add(void** state);
 void test_add_is_not_allowed_with_invalid_input(void** state);
 void test_add_is_allowed(void** state);
+void test_add_search_path_is_allowed(void** state);
 void test_add_is_allowed_from_parent(void** state);
 void test_add_is_not_allowed(void** state);
 void test_add_is_not_allowed_when_parent_is_missing(void** state);

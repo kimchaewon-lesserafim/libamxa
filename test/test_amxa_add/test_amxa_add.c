@@ -214,6 +214,20 @@ void test_add_is_allowed(UNUSED void** state) {
     amxc_var_delete(&access_rights);
 }
 
+void test_add_search_path_is_allowed(UNUSED void** state) {
+    amxc_var_t* access_rights = data_from_json("add_rules_merged.json");
+    const char* root_path = "DHCPv4";
+    const char* requested_path = "DHCPv4.Server.Pool.[Alias=='test-pool'].StaticAddress.";
+
+    assert_non_null(access_rights);
+
+    assert_int_equal(amxa_resolve_search_paths(bus_ctx, access_rights, root_path), 0);
+
+    assert_true(amxa_is_add_allowed(bus_ctx, access_rights, requested_path));
+
+    amxc_var_delete(&access_rights);
+}
+
 void test_add_is_allowed_from_parent(UNUSED void** state) {
     amxc_var_t* access_rights = data_from_json("add_rules_merged.json");
     const char* root_path = "DHCPv4";

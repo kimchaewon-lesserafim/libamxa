@@ -65,6 +65,7 @@ int main(void) {
         cmocka_unit_test(test_resolve_add),
         cmocka_unit_test(test_add_is_not_allowed_with_invalid_input),
         cmocka_unit_test(test_add_is_allowed),
+        cmocka_unit_test(test_add_search_path_is_allowed),
         cmocka_unit_test(test_add_is_allowed_from_parent),
         cmocka_unit_test(test_add_is_not_allowed),
         cmocka_unit_test(test_add_is_not_allowed_when_parent_is_missing),
