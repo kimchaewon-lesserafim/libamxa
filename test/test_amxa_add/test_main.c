@@ -69,6 +69,7 @@ int main(void) {
         cmocka_unit_test(test_add_is_allowed_from_parent),
         cmocka_unit_test(test_add_is_not_allowed),
         cmocka_unit_test(test_add_is_not_allowed_when_parent_is_missing),
+        cmocka_unit_test(test_add_allowed_on_parent_not_on_child),
     };
     return cmocka_run_group_tests(tests, test_amxa_validate_setup, test_amxa_validate_teardown);
 }

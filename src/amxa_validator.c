@@ -361,15 +361,23 @@ static bool amxa_validate_add_del(amxb_bus_ctx_t* ctx,
     when_null(acl_rules, exit);
     when_str_empty(requested_path, exit);
 
-    retval = amxb_resolve(ctx, &path, &ret);
-    when_failed(retval, exit);
-    when_null(amxc_var_get_first(&ret), exit);
-
-    amxc_var_for_each(resolved_path, &ret) {
-        retval = amxa_get_filters_impl(acl_rules, bitmask, &filters, GET_CHAR(resolved_path, NULL), 0);
+    if(amxd_path_is_search_path(&path)) {
+        retval = amxb_resolve(ctx, &path, &ret);
+        when_failed(retval, exit);
+        when_null(amxc_var_get_first(&ret), exit);
+        amxc_var_for_each(resolved_path, &ret) {
+            retval = amxa_get_filters_impl(acl_rules, bitmask, &filters, GET_CHAR(resolved_path, NULL), 0);
+            when_failed(retval, exit);
+            when_false(amxc_llist_is_empty(&filters), exit);
+        }
+    } else {
+        retval = amxb_describe(ctx, requested_path, AMXB_FLAG_EXISTS, &ret, 3);
+        when_failed(retval, exit);
+        retval = amxa_get_filters_impl(acl_rules, bitmask, &filters, requested_path, 0);
         when_failed(retval, exit);
         when_false(amxc_llist_is_empty(&filters), exit);
     }
+
     allowed = true;
 exit:
     amxc_llist_clean(&filters, amxc_string_list_it_free);
@@ -400,18 +408,25 @@ static bool amxa_validate_set_oper(amxb_bus_ctx_t* ctx,
     when_str_empty(obj_path, exit);
     when_str_empty(param, exit);
 
-    retval = amxb_resolve(ctx, &path, &ret);
-    when_failed(retval, exit);
-    when_null(amxc_var_get_first(&ret), exit);
-
-    amxc_var_for_each(resolved_path, &ret) {
-        amxc_string_setf(&full_path, "%s%s", GET_CHAR(resolved_path, NULL), param);
-
-        retval = amxa_get_filters_impl(acl_rules, bitmask, &filters,
-                                       amxc_string_get(&full_path, 0), 0);
+    if(amxd_path_is_search_path(&path)) {
+        retval = amxb_resolve(ctx, &path, &ret);
+        when_failed(retval, exit);
+        when_null(amxc_var_get_first(&ret), exit);
+        amxc_var_for_each(resolved_path, &ret) {
+            amxc_string_setf(&full_path, "%s%s", GET_CHAR(resolved_path, NULL), param);
+            retval = amxa_get_filters_impl(acl_rules, bitmask, &filters, amxc_string_get(&full_path, 0), 0);
+            when_failed(retval, exit);
+            when_false(amxc_llist_is_empty(&filters), exit);
+        }
+    } else {
+        retval = amxb_describe(ctx, obj_path, AMXB_FLAG_EXISTS, &ret, 3);
+        when_failed(retval, exit);
+        amxc_string_setf(&full_path, "%s%s", obj_path, param);
+        retval = amxa_get_filters_impl(acl_rules, bitmask, &filters, amxc_string_get(&full_path, 0), 0);
         when_failed(retval, exit);
         when_false(amxc_llist_is_empty(&filters), exit);
     }
+
     allowed = true;
 exit:
     amxc_string_clean(&full_path);

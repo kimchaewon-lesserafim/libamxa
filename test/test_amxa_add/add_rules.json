@@ -10,16 +10,20 @@
         "Order": 2,
         "Obj": "-w--"
     },
-    "DHCPv4.Server.Pool.*.Client.": {
+    "DHCPv4.Server.Pool.10.": {
         "Order": 3,
         "Obj": "----"
     },
-    "DHCPv4.Client.*.DummyOne.DummyTwo.DummyInst.": {
+    "DHCPv4.Server.Pool.*.Client.": {
         "Order": 4,
+        "Obj": "----"
+    },
+    "DHCPv4.Client.*.DummyOne.DummyTwo.DummyInst.": {
+        "Order": 5,
         "Obj": "-w--"
     },
     "DHCPv4.Server.Pool.[Alias=='test-pool'].StaticAddress.": {
-        "Order": 3,
+        "Order": 6,
         "Param": "rw-n",
         "Obj": "rw-n",
         "InstantiatedObj": "rw-n"
