@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.10.23 - 2023-10-30(10:31:19 +0000)
+
+### Changes
+
+- Update dependencies in .gitlab-ci.yml
+
+### Other
+
+- - [prpl][libamxa] Create an object using a search path isn't allowed
+
 ## Release v0.10.22 - 2023-10-24(11:14:31 +0000)
 
 ### Changes
