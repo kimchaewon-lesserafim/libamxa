@@ -124,6 +124,17 @@ int amxa_get(amxb_bus_ctx_t* bus_ctx,
              int32_t depth,
              amxc_var_t* ret,
              int timeout) {
+    return amxa_get_filtered(bus_ctx, object, NULL, acl,
+                             depth, ret, timeout);
+}
+
+int amxa_get_filtered(amxb_bus_ctx_t* bus_ctx,
+                      const char* object,
+                      const char* filter,
+                      const char* acl,
+                      int32_t depth,
+                      amxc_var_t* ret,
+                      int timeout) {
     amxc_var_t* acls = NULL;
     char* fixed_part = NULL;
     amxc_llist_t filters;
@@ -148,7 +159,7 @@ int amxa_get(amxb_bus_ctx_t* bus_ctx,
     }
     when_false_status(allowed, exit, rv = -1);
 
-    rv = amxb_get(bus_ctx, object, depth, ret, timeout);
+    rv = amxb_get_filtered(bus_ctx, object, filter, depth, ret, timeout);
     when_failed_status(rv, exit, rv = -1);
 
     amxa_filter_get_resp(ret, &filters);

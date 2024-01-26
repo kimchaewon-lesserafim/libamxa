@@ -144,6 +144,81 @@ int amxa_get(amxb_bus_ctx_t* bus_ctx,
              amxc_var_t* ret,
              int timeout);
 
+/**
+   @ingroup amxa_get
+   @brief
+   amxb_get_filtered with acl verification.
+
+   Fetches one or more objects and their parameters that are matching a filter.
+
+   Using this method, the parameter values of an object can be retrieved.
+   This function works exactly the same as @ref amxa_get, but can filter the
+   parameters of an object on the meta-data of the parameters.
+
+   For more details see @ref amxa_get.
+
+   The meta-data of the parameters can be retrieved using @ref amxb_describe.
+   If a filter is provided, the filter will be evaluated on the meta-data of the
+   parameters, only matching parameters will be available in the result data.
+
+   Example of parameter meta-data:
+   @code
+   attributes = {
+        counter = 1,
+        instance = 0,
+        key = 0,
+        mutable = 0,
+        persistent = 0,
+        private = 0,
+        protected = 0,
+        read-only = 1,
+        template = 0,
+        unique = 0,
+        volatile = 0
+   },
+   flags = [
+   ],
+   name = "NumberOfHistoryEntries",
+   type_id = 8,
+   type_name = "uint32_t",
+   value = 1
+   @endcode
+
+   Example of a filter:
+   @code
+   "attributes.persistent==true || 'usersetting' in flags"
+   @endcode
+   The above filter example will only return parameters that have the persistent
+   attribute set or have the flag "usersetting", all other parameters will be
+   filtered out.
+
+   If no filter (NULL or empty string) is provided, this function will return exactly
+   the same as @ref amxb_get.
+
+   @warning
+   It is possible that a bus/protocol backend  doesn't have support for filtering
+   parameters. When this functionality is not available by the used backend, the
+   filter is ignored and this function will return exactly the same as @ref amxb_get.
+
+   @param bus_ctx The bus context (or connection)
+   @param object Full object path, search path or parameter path
+   @param filter A filter epxression
+   @param acl json file containing acl rules
+   @param depth relative depth, if not zero it indicates how many levels of child objects are returned
+   @param ret will contain the objects and their parameters
+   @param timeout in seconds
+
+   @return
+   @ref 0 in case of succes, any other value indicates an error.
+ */
+int amxa_get_filtered(amxb_bus_ctx_t* bus_ctx,
+                      const char* object,
+                      const char* filter,
+                      const char* acl,
+                      int32_t depth,
+                      amxc_var_t* ret,
+                      int timeout);
+
 #ifdef __cplusplus
 }
 #endif
