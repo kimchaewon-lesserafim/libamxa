@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.11.0 - 2024-01-26(20:54:00 +0000)
+
+### Other
+
+- [amx][cli] Add syntax to filter parameters list
+
 ## Release v0.10.33 - 2024-01-10(11:27:48 +0000)
 
 ### Changes

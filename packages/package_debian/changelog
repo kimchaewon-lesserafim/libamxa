@@ -1,3 +1,9 @@
+libamxa (0.11.0) unstable; urgency=medium
+
+  * [amx][cli] Add syntax to filter parameters list
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 26 Jan 2024 20:54:00 +0000
+
 libamxa (0.10.33) unstable; urgency=medium
 
   * Update dependencies in .gitlab-ci.yml
