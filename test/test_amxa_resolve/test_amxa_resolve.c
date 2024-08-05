@@ -150,6 +150,10 @@ void test_resolve_search_paths_invalid(UNUSED void** state) {
     // If the provided path cannot be found in the ACLs, there won't be anything that needs to be
     // resolved for this path, so the function can return 0
     assert_int_equal(amxa_resolve_search_paths(bus_ctx, &acls, "Greeter.History."), 0);
+    assert_int_equal(amxa_resolve_search_paths(bus_ctx, &acls, "Greeter.History.*."), 0);
+
+    // When an invalid path is provided the function should return non zero
+    assert_int_not_equal(amxa_resolve_search_paths(bus_ctx, &acls, "Greeter.History.*"), 0);
 
     amxc_var_clean(&acls);
 }

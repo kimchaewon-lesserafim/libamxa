@@ -254,7 +254,7 @@ static void loop_and_resolve(amxb_bus_ctx_t* ctx,
                              amxc_var_t* branch,
                              const char* path) {
     amxd_path_t current_path;
-    amxd_path_init(&current_path, path);
+    amxd_path_init(&current_path, NULL);
     amxd_path_setf(&current_path, true, "%s", path);
 
     if(amxd_path_is_search_path(&current_path)) {
@@ -287,7 +287,10 @@ int amxa_resolve_search_paths(amxb_bus_ctx_t* ctx, amxc_var_t* acl_rules, const 
     amxd_path_t current_path;
     amxc_var_t* root_branch = NULL;
 
-    amxd_path_init(&current_path, fixed_part);
+    retval = amxd_path_init(&current_path, fixed_part);
+    // invalid path provided
+    when_failed(retval, exit);
+    retval = -1;
 
     when_null(ctx, exit);
     when_null(acl_rules, exit);
@@ -303,7 +306,6 @@ int amxa_resolve_search_paths(amxb_bus_ctx_t* ctx, amxc_var_t* acl_rules, const 
         if((path == NULL) || (*path == 0) ||
            ((strlen(path) == 6) && (strncmp(path, "Device", 6) == 0))) {
             free(part);
-            retval = 0;
             break;
         }
         free(part);
@@ -315,7 +317,6 @@ int amxa_resolve_search_paths(amxb_bus_ctx_t* ctx, amxc_var_t* acl_rules, const 
     loop_and_resolve(ctx, acl_rules, root_branch, amxd_path_get(&current_path, 0));
     remove_search_paths(root_branch, fixed_part);
 
-    retval = 0;
 exit:
     amxd_path_clean(&current_path);
     return retval;
