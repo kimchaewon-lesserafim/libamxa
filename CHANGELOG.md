@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.11.1 - 2024-08-05(07:32:15 +0000)
+
+### Other
+
+- amxa resolver go into  infinite loop if a invalid path is used
+
 ## Release v0.11.0 - 2024-01-26(20:54:00 +0000)
 
 ### Other
