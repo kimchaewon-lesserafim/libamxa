@@ -293,6 +293,36 @@ bool amxa_is_add_allowed(amxb_bus_ctx_t* ctx, amxc_var_t* acl_rules, const char*
  */
 bool amxa_is_del_allowed(amxb_bus_ctx_t* ctx, amxc_var_t* acl_rules, const char* requested_path);
 
+
+/**
+   @ingroup amxa_validator
+   @brief
+   Validates whether a delete request for a given requested path is allowed.
+
+   Validates whether the @ref AMXA_PERMIT_DEL bit is set/missing for the requested_path (or a parent
+   of this path) since this bit determines whether the delete operation is allowed.
+
+   The requested_path provided to this function should be a path to an instance object.
+
+   @note
+   If the requested path is a path that does not exist in the instantiated data model, this function
+   will return amxd_status_object_not_found.
+   If the delete action is possible (instance exists) but isn't allowed according to the ACLs, this function
+   will return amxd_status_permission_denied.
+   For any other error, this function will return -1.
+
+   @param ctx bus context to verify the template object exists
+   @param acl_rules variant containing the merged and resolved acl rules
+   @param requested_path requested path for the delete operation
+
+   @return This function will return:
+      amxd_status_ok if the delete operation is allowed.
+      amxd_status_permission_denied if the delete operation is not allowed.
+      amxd_status_object_not_found if the path does not exist.
+      -1 for any other error type.
+ */
+int amxa_is_del_allowed_v2(amxb_bus_ctx_t* ctx, amxc_var_t* acl_rules, const char* requested_path);
+
 /**
    @ingroup amxa_validator
    @brief
