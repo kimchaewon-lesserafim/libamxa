@@ -58,5 +58,10 @@
                 instance add (0, "test-client");
             }
         }
+        instance add (0, "test-pool-2") {
+            object Client {
+                instance add (0, "test-client-2");
+            }
+        }
     }
 }

@@ -139,7 +139,7 @@ static int amxa_get_filters_from_parent(amxc_var_t* acl_rules,
             retval = amxa_get_filters_impl(acl_rules, bitmask, filters, parent_path, UINT32_MAX);
         }
     } else {
-        retval = -1;
+        retval = amxd_status_permission_denied;
     }
 
     amxd_path_clean(&path);
@@ -343,13 +343,12 @@ exit:
     return retval;
 }
 
-static bool amxa_validate_add_del(amxb_bus_ctx_t* ctx,
-                                  amxc_var_t* acl_rules,
-                                  const char* requested_path,
-                                  int bitmask) {
+static int amxa_validate_add_del(amxb_bus_ctx_t* ctx,
+                                 amxc_var_t* acl_rules,
+                                 const char* requested_path,
+                                 int bitmask) {
     int retval = -1;
     amxc_llist_t filters;
-    bool allowed = false;
     amxc_var_t ret;
     amxd_path_t path;
 
@@ -368,22 +367,21 @@ static bool amxa_validate_add_del(amxb_bus_ctx_t* ctx,
         amxc_var_for_each(resolved_path, &ret) {
             retval = amxa_get_filters_impl(acl_rules, bitmask, &filters, GET_CHAR(resolved_path, NULL), 0);
             when_failed(retval, exit);
-            when_false(amxc_llist_is_empty(&filters), exit);
+            when_false_status(amxc_llist_is_empty(&filters), exit, retval = amxd_status_permission_denied);
         }
     } else {
         retval = amxb_describe(ctx, requested_path, AMXB_FLAG_EXISTS, &ret, 3);
         when_failed(retval, exit);
         retval = amxa_get_filters_impl(acl_rules, bitmask, &filters, requested_path, 0);
         when_failed(retval, exit);
-        when_false(amxc_llist_is_empty(&filters), exit);
+        when_false_status(amxc_llist_is_empty(&filters), exit, retval = amxd_status_permission_denied);
     }
 
-    allowed = true;
 exit:
     amxc_llist_clean(&filters, amxc_string_list_it_free);
     amxc_var_clean(&ret);
     amxd_path_clean(&path);
-    return allowed;
+    return retval;
 }
 
 static bool amxa_validate_set_oper(amxb_bus_ctx_t* ctx,
@@ -693,10 +691,14 @@ exit:
 }
 
 bool amxa_is_add_allowed(amxb_bus_ctx_t* ctx, amxc_var_t* acl_rules, const char* requested_path) {
-    return amxa_validate_add_del(ctx, acl_rules, requested_path, AMXA_PERMIT_ADD);
+    return (amxa_validate_add_del(ctx, acl_rules, requested_path, AMXA_PERMIT_ADD) == 0);
 }
 
 bool amxa_is_del_allowed(amxb_bus_ctx_t* ctx, amxc_var_t* acl_rules, const char* requested_path) {
+    return (amxa_validate_add_del(ctx, acl_rules, requested_path, AMXA_PERMIT_DEL) == 0);
+}
+
+int amxa_is_del_allowed_v2(amxb_bus_ctx_t* ctx, amxc_var_t* acl_rules, const char* requested_path) {
     return amxa_validate_add_del(ctx, acl_rules, requested_path, AMXA_PERMIT_DEL);
 }
 

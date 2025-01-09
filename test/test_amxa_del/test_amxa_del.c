@@ -193,18 +193,24 @@ void test_del_is_not_allowed_with_invalid_input(UNUSED void** state) {
     assert_false(amxa_is_del_allowed(NULL, NULL, NULL));
     assert_false(amxa_is_del_allowed(bus_ctx, NULL, NULL));
     assert_false(amxa_is_del_allowed(bus_ctx, &access_rights, NULL));
+
+    assert_int_equal(amxa_is_del_allowed_v2(NULL, NULL, NULL), -1);
+    assert_int_equal(amxa_is_del_allowed_v2(bus_ctx, NULL, NULL), -1);
+    assert_int_equal(amxa_is_del_allowed_v2(bus_ctx, &access_rights, NULL), -1);
 }
 
 void test_del_is_allowed(UNUSED void** state) {
     amxc_var_t* access_rights = data_from_json("del_rules_merged.json", NULL);
     const char* root_path = "DHCPv4";
-    const char* requested_path = "DHCPv4.Server.Pool.1.";
+    const char* requested_path_pool_1 = "DHCPv4.Server.Pool.1.";
+    const char* requested_path_pool_2 = "DHCPv4.Server.Pool.2.";
 
     assert_non_null(access_rights);
 
     assert_int_equal(amxa_resolve_search_paths(bus_ctx, access_rights, root_path), 0);
 
-    assert_true(amxa_is_del_allowed(bus_ctx, access_rights, requested_path));
+    assert_true(amxa_is_del_allowed(bus_ctx, access_rights, requested_path_pool_1));
+    assert_int_equal(amxa_is_del_allowed_v2(bus_ctx, access_rights, requested_path_pool_2), 0);
 
     amxc_var_delete(&access_rights);
 }
@@ -219,6 +225,7 @@ void test_del_is_not_allowed(UNUSED void** state) {
     assert_int_equal(amxa_resolve_search_paths(bus_ctx, access_rights, root_path), 0);
 
     assert_false(amxa_is_del_allowed(bus_ctx, access_rights, requested_path));
+    assert_int_equal(amxa_is_del_allowed_v2(bus_ctx, access_rights, requested_path), amxd_status_permission_denied);
 
     amxc_var_delete(&access_rights);
 }
@@ -226,13 +233,14 @@ void test_del_is_not_allowed(UNUSED void** state) {
 void test_del_is_not_allowed_when_instance_is_missing(UNUSED void** state) {
     amxc_var_t* access_rights = data_from_json("del_rules_merged.json", NULL);
     const char* root_path = "DHCPv4";
-    const char* requested_path = "DHCPv4.Server.Pool.2.";
+    const char* requested_path = "DHCPv4.Server.Pool.3.";
 
     assert_non_null(access_rights);
 
     assert_int_equal(amxa_resolve_search_paths(bus_ctx, access_rights, root_path), 0);
 
     assert_false(amxa_is_del_allowed(bus_ctx, access_rights, requested_path));
+    assert_int_equal(amxa_is_del_allowed_v2(bus_ctx, access_rights, requested_path), amxd_status_object_not_found);
 
     amxc_var_delete(&access_rights);
 }
