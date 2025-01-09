@@ -1,3 +1,10 @@
+libamxa (0.12.0) unstable; urgency=medium
+
+  * [USP][Del_Message] No response from the agent after sending Del message request with an invalid Object
+  * adapt synt to prpl-foundation
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 09 Jan 2025 09:46:57 +0000
+
 libamxa (0.11.1) unstable; urgency=medium
 
   * amxa resolver go into  infinite loop if a invalid path is used

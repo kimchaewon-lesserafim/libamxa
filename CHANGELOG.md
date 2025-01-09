@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.12.0 - 2025-01-09(09:46:57 +0000)
+
+### Other
+
+- [USP][Del_Message] No response from the agent after sending Del message request with an invalid Object
+- adapt synt to prpl-foundation
+
 ## Release v0.11.1 - 2024-08-05(07:32:15 +0000)
 
 ### Other
