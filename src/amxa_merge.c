@@ -243,12 +243,12 @@ static void write_merged_rules(amxc_var_t* tree, const char* dest_file) {
     when_true(fd < 0, exit);
 
     amxj_write(writer, fd);
+    close(fd);
 
     when_failed(chown(dest_file, amxa_utils_get_owner_uid(), amxa_utils_get_group_gid()), exit);
 
 exit:
     amxj_writer_delete(&writer);
-    close(fd);
 }
 
 static amxc_string_t* add_quotes_to_string(const char* string) {
