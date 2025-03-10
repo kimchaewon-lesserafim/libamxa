@@ -116,7 +116,7 @@ static bool amxa_command_is_supported(amxb_bus_ctx_t* ctx,
 
     supported_path = amxd_path_build_supported_path(&path);
 
-    amxb_get_supported(ctx, supported_path, AMXB_FLAG_FUNCTIONS | AMXB_FLAG_FIRST_LVL, &ret, 5);
+    when_failed(amxb_get_supported(ctx, supported_path, AMXB_FLAG_FUNCTIONS | AMXB_FLAG_FIRST_LVL, &ret, 5), exit);
     amxc_var_for_each(element, GETI_ARG(&ret, 0)) {
         amxc_var_t* supported_commands = GET_ARG(element, "supported_commands");
         if(supported_commands == NULL) {
