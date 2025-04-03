@@ -281,9 +281,29 @@ static void amxa_combine_roles_impl(amxc_var_t* combined_role, amxc_var_t* new_r
     }
 }
 
-amxc_var_t* data_from_json(const char* filename) {
+static amxc_var_t* amxa_resolve_dm_paths(amxc_var_t* original, const amxc_var_t* cfg) {
+    amxc_var_t* data = NULL;
+    amxc_string_t resolved_key;
+
+    amxc_string_init(&resolved_key, 0);
+
+    amxc_var_new(&data);
+    amxc_var_set_type(data, AMXC_VAR_ID_HTABLE);
+    amxc_var_for_each(entry, original) {
+        const char* key = amxc_var_key(entry);
+        amxc_string_set(&resolved_key, key);
+        amxc_string_resolve_var(&resolved_key, cfg);
+        amxc_var_set_key(data, amxc_string_get(&resolved_key, 0), entry, AMXC_VAR_FLAG_DEFAULT);
+    }
+
+    amxc_string_clean(&resolved_key);
+    return data;
+}
+
+amxc_var_t* data_from_json(const char* filename, const amxc_var_t* cfg) {
     int fd = -1;
     variant_json_t* reader = NULL;
+    amxc_var_t* raw_data = NULL;
     amxc_var_t* data = NULL;
 
     // create a json reader
@@ -302,18 +322,30 @@ amxc_var_t* data_from_json(const char* filename) {
     }
 
     // get the variant
-    data = amxj_reader_result(reader);
+    raw_data = amxj_reader_result(reader);
 
     // delete the reader and close the file
     close(fd);
+
+    if(raw_data != NULL) {
+        if(cfg != NULL) {
+            data = amxa_resolve_dm_paths(raw_data, cfg);
+            amxc_var_delete(&raw_data);
+        } else {
+            data = raw_data;
+        }
+    } else {
+        data = raw_data;
+    }
 
 exit:
     amxj_reader_delete(&reader);
     return data;
 }
 
-amxc_var_t* amxa_parse_files(const char* path) {
+amxc_var_t* amxa_parse_files_resolve(const char* path, const amxc_var_t* cfg) {
     amxc_var_t* data = NULL;
+    amxc_var_t* new_data = NULL;
     DIR* dp = NULL;
     struct dirent* ep;
     amxc_string_t full_path;
@@ -337,19 +369,17 @@ amxc_var_t* amxa_parse_files(const char* path) {
 
     dp = opendir(path);
     if(dp == NULL) {
-        data = data_from_json(path);
+        data = data_from_json(path, cfg);
         goto exit;
     }
 
     for(ep = readdir(dp); ep; ep = readdir(dp)) {
-        amxc_var_t* new_data = NULL;
-
         if((strcmp(ep->d_name, ".") == 0) || (strcmp(ep->d_name, "..") == 0)) {
             continue;
         }
         amxc_string_setf(&full_path, "%s/%s", path, ep->d_name);
 
-        new_data = data_from_json(amxc_string_get(&full_path, 0));
+        new_data = data_from_json(amxc_string_get(&full_path, 0), cfg);
         if(data == NULL) {
             data = new_data;
         } else {
@@ -365,6 +395,10 @@ exit:
         closedir(dp);
     }
     return data;
+}
+
+amxc_var_t* amxa_parse_files(const char* path) {
+    return amxa_parse_files_resolve(path, NULL);
 }
 
 int amxa_combine_rules(amxc_var_t* dst, amxc_var_t* src) {

@@ -65,7 +65,7 @@ extern "C"
    Read data from a json file and return the data in a variant.
    This variant is dynamically allocated and must be delete afterwards.
  */
-amxc_var_t* data_from_json(const char* filename);
+amxc_var_t* data_from_json(const char* filename, const amxc_var_t* cfg);
 
 typedef struct _acl_rule {
     amxc_llist_it_t it;
