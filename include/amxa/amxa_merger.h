@@ -76,6 +76,29 @@ extern "C"
    @brief
    Read data from one or more json files and return the data in a variant.
 
+   If the paths contain variables, this function will use the provided hash table variant
+   to resolve the variables into the real value. The variables names must be put in "${&lt;NAME&gt;}".
+
+   @note
+   The returned variant is dynamically allocated and must be deleted with amxc_var_delete
+
+   @param path can be either a path to a single file or a directory
+   @param cfg htable variant containing key-value pairs that can be used to resolve variables in the
+              object paths
+
+   @return
+   Returns the variant result from parsing the input files or NULL in case of error.
+ */
+amxc_var_t* amxa_parse_files_resolve(const char* path, const amxc_var_t* cfg);
+
+/**
+   @ingroup amxa_merger
+   @brief
+   Read data from one or more json files and return the data in a variant.
+
+   This function does exactly the same as @ref amxa_parse_files_resolve, but doesn't
+   resolve any variable name in the object paths.
+
    @note
    The returned variant is dynamically allocated and must be deleted with amxc_var_delete
 
