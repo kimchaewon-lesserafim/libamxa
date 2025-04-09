@@ -312,22 +312,30 @@ exit:
 
 amxc_var_t* amxa_parse_files(const char* path) {
     amxc_var_t* data = NULL;
-    struct stat sb;
     DIR* dp = NULL;
     struct dirent* ep;
     amxc_string_t full_path;
     amxc_string_init(&full_path, 0);
 
     when_null(path, exit);
-    when_failed(stat(path, &sb), exit);
 
-    if(!S_ISDIR(sb.st_mode)) {
-        data = data_from_json(path);
-        goto exit;
-    }
+    /*
+       COVERITY
+       An attacker could change the filename's file association or other attributes between the check and use.
+       In amxa_parse_files: A check occurs on a file's attributes before the file is used in a privileged operation, but things may have changed.
+
+       CWE-367:
+       The product checks the state of a resource before using that resource, but the resource's state can change between the check and
+       the use in a way that invalidates the results of the check. This can cause the product to perform invalid actions when the resource is in an unexpected state.
+
+       The most basic advice for TOCTOU vulnerabilities is to not perform a check before the use.
+       This does not resolve the underlying issue of the execution of a function on a resource whose state and identity cannot be assured,
+       but it does help to limit the false sense of security given by the check.
+     */
 
     dp = opendir(path);
     if(dp == NULL) {
+        data = data_from_json(path);
         goto exit;
     }
 
