@@ -363,7 +363,7 @@ void test_access_allowed_if_acl_contains_device_prefix(UNUSED void** state) {
 }
 
 void test_is_search_path_allowed(UNUSED void** state) {
-    amxc_var_t* data = data_from_json("../examples/11_merged.json");
+    amxc_var_t* data = data_from_json("../examples/11_merged.json", NULL);
 
     assert_false(amxa_is_search_path_allowed(NULL, NULL, NULL));
     assert_false(amxa_is_search_path_allowed(bus_ctx, NULL, NULL));
@@ -380,7 +380,7 @@ void test_is_search_path_allowed(UNUSED void** state) {
 
 void test_is_search_path_allowed_when_instances_exist(UNUSED void** state) {
     amxd_object_t* root_obj = amxd_dm_get_root(&dm);
-    amxc_var_t* data = data_from_json("../examples/11_merged.json");
+    amxc_var_t* data = data_from_json("../examples/11_merged.json", NULL);
 
     assert_non_null(root_obj);
 
@@ -398,7 +398,7 @@ void test_is_search_path_allowed_when_instances_exist(UNUSED void** state) {
 
 void test_is_search_path_with_param_allowed(UNUSED void** state) {
     amxd_object_t* root_obj = amxd_dm_get_root(&dm);
-    amxc_var_t* data = data_from_json("../examples/11_merged.json");
+    amxc_var_t* data = data_from_json("../examples/11_merged.json", NULL);
 
     assert_non_null(root_obj);
 
@@ -411,7 +411,7 @@ void test_is_search_path_with_param_allowed(UNUSED void** state) {
 }
 
 void test_is_nested_search_path_allowed(UNUSED void** state) {
-    amxc_var_t* data = data_from_json("../examples/11_merged.json");
+    amxc_var_t* data = data_from_json("../examples/11_merged.json", NULL);
 
     assert_true(amxa_is_search_path_allowed(bus_ctx, data, "DHCPv4.Client.[Enable == True]."));
     assert_true(amxa_is_search_path_allowed(bus_ctx, data, "DHCPv4.Client.[Enable == False]."));
