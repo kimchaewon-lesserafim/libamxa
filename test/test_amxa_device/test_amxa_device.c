@@ -135,14 +135,14 @@ void test_merge_device_rules(UNUSED void** state) {
     amxc_var_t* data = NULL;
     uint32_t permissions = 0;
 
-    data = data_from_json("device_rules.json");
+    data = data_from_json("device_rules.json", NULL);
 
     assert_int_equal(amxa_merge_rules(data, "device_rules_merged.json"), 0);
 
     amxc_var_delete(&data);
 
     // Read merged file and verify outputs
-    data = data_from_json("device_rules_merged.json");
+    data = data_from_json("device_rules_merged.json", NULL);
 
     permissions = GETP_UINT32(data, "Device.\%ACL");
     assert_int_equal(permissions, AMXA_PERMIT_GET | AMXA_PERMIT_OBJ_ALL | AMXA_PERMIT_INST_ALL |
@@ -156,7 +156,7 @@ void test_merge_device_rules(UNUSED void** state) {
 }
 
 void test_device_get_allowed(UNUSED void** state) {
-    amxc_var_t* access_rights = data_from_json("device_rules_merged.json");
+    amxc_var_t* access_rights = data_from_json("device_rules_merged.json", NULL);
     const char* requested_path = "Device.";
     amxc_llist_t filters;
 
@@ -172,7 +172,7 @@ void test_device_get_allowed(UNUSED void** state) {
 }
 
 void test_device_set_not_allowed(UNUSED void** state) {
-    amxc_var_t* access_rights = data_from_json("device_rules_merged.json");
+    amxc_var_t* access_rights = data_from_json("device_rules_merged.json", NULL);
     const char* obj_path = "Device.";
     const char* param = "RootDataModelVersion";
 
@@ -184,7 +184,7 @@ void test_device_set_not_allowed(UNUSED void** state) {
 }
 
 void test_device_add_not_allowed(UNUSED void** state) {
-    amxc_var_t* access_rights = data_from_json("device_rules_merged.json");
+    amxc_var_t* access_rights = data_from_json("device_rules_merged.json", NULL);
     const char* obj_path = "Device.InterfaceStack.";
 
     assert_non_null(access_rights);
@@ -195,7 +195,7 @@ void test_device_add_not_allowed(UNUSED void** state) {
 }
 
 void test_device_del_not_allowed(UNUSED void** state) {
-    amxc_var_t* access_rights = data_from_json("device_rules_merged.json");
+    amxc_var_t* access_rights = data_from_json("device_rules_merged.json", NULL);
     const char* obj_path = "Device.InterfaceStack.1.";
 
     assert_non_null(access_rights);
@@ -206,7 +206,7 @@ void test_device_del_not_allowed(UNUSED void** state) {
 }
 
 void test_device_subscribe_allowed(UNUSED void** state) {
-    amxc_var_t* access_rights = data_from_json("device_rules_merged.json");
+    amxc_var_t* access_rights = data_from_json("device_rules_merged.json", NULL);
     const char* path = "Device.";
 
     assert_false(amxa_is_subs_allowed(access_rights, path, AMXA_PERMIT_SUBS_VAL_CHANGE));
@@ -224,7 +224,7 @@ void test_device_subscribe_allowed(UNUSED void** state) {
 }
 
 void test_device_operate_allowed(UNUSED void** state) {
-    amxc_var_t* access_rights = data_from_json("device_rules_merged.json");
+    amxc_var_t* access_rights = data_from_json("device_rules_merged.json", NULL);
     const char* obj_path = "Device.";
     const char* method = "FactoryReset";
 
@@ -236,12 +236,12 @@ void test_device_operate_allowed(UNUSED void** state) {
 }
 
 void test_can_resolve_device_search_path(UNUSED void** state) {
-    amxc_var_t* acls = data_from_json("search_path_rules.json");
+    amxc_var_t* acls = data_from_json("search_path_rules.json", NULL);
 
     assert_int_equal(amxa_merge_rules(acls, "search_path_rules_merged.json"), 0);
     amxc_var_delete(&acls);
 
-    acls = data_from_json("search_path_rules_merged.json");
+    acls = data_from_json("search_path_rules_merged.json", NULL);
     amxc_var_dump(acls, STDOUT_FILENO);
 
     assert_non_null(GETP_ARG(acls, "Device"));
@@ -262,12 +262,12 @@ void test_can_resolve_device_search_path(UNUSED void** state) {
 // Test that you can resolve search paths when the fixed path provided to amxa_resolve_search_paths
 // is longer than the paths of the ACLs
 void test_can_resolve_device_phonebook_search_path(UNUSED void** state) {
-    amxc_var_t* acls = data_from_json("search_path_rules.json");
+    amxc_var_t* acls = data_from_json("search_path_rules.json", NULL);
 
     assert_int_equal(amxa_merge_rules(acls, "search_path_rules_merged.json"), 0);
     amxc_var_delete(&acls);
 
-    acls = data_from_json("search_path_rules_merged.json");
+    acls = data_from_json("search_path_rules_merged.json", NULL);
     amxc_var_dump(acls, STDOUT_FILENO);
 
     assert_non_null(GETP_ARG(acls, "Device"));

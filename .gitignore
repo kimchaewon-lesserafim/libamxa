@@ -1,6 +1,7 @@
 **/output/*
 **/run_test
 **/*_merged.json
+**/combined.json
 **/vgcore*
 .vscode/*
 core

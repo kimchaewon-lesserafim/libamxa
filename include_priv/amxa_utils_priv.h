@@ -60,7 +60,6 @@ extern "C"
 #endif
 
 #include <stdint.h>
-
 #include <amxc/amxc_macros.h>
 #include <amxc/amxc.h>
 

@@ -107,7 +107,7 @@ int test_amxa_get_setup(UNUSED void** state) {
 
     test_amxa_setup(NULL);
 
-    data = data_from_json("set_rules.json");
+    data = data_from_json("set_rules.json", NULL);
     assert_int_equal(amxa_merge_rules(data, acl_file), 0);
     amxc_var_delete(&data);
     return 0;
