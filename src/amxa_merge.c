@@ -160,7 +160,9 @@ static void process_rule(amxc_var_t* tree, acl_rule_t* rule) {
     current_str = amxc_string_from_llist_it(amxc_llist_get_last(rule->parts));
     // If there is nothing behind last dot, then there is no param to add
     if(*amxc_string_get(current_str, 0) == 0) {
-        loop_count = amxc_llist_size(rule->parts) - 1;
+        if(!amxc_llist_is_empty(rule->parts)) {
+            loop_count = amxc_llist_size(rule->parts) - 1;
+        }
     } else {
         loop_count = amxc_llist_size(rule->parts);
     }
