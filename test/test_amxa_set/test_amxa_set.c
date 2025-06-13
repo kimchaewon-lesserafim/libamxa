@@ -136,14 +136,14 @@ void test_merge_set(UNUSED void** state) {
     amxc_var_t* data = NULL;
     uint32_t permissions = 0;
 
-    data = data_from_json("set_rules.json");
+    data = data_from_json("set_rules.json", NULL);
 
     assert_int_equal(amxa_merge_rules(data, "set_rules_merged.json"), 0);
 
     amxc_var_delete(&data);
 
     // Read merged file and verify outputs
-    data = data_from_json("set_rules_merged.json");
+    data = data_from_json("set_rules_merged.json", NULL);
 
     permissions = GETP_UINT32(data, "DHCPv4.\%ACL");
     assert_int_equal(permissions, AMXA_PERMIT_ALL);
@@ -163,7 +163,7 @@ void test_resolve_set(UNUSED void** state) {
     uint32_t permissions = 0;
     uint32_t order = 0;
 
-    acls = data_from_json("set_rules_merged.json");
+    acls = data_from_json("set_rules_merged.json", NULL);
     assert_non_null(acls);
 
     assert_int_equal(amxa_resolve_search_paths(bus_ctx, acls, root_path), 0);
@@ -197,7 +197,7 @@ void test_set_is_not_allowed_with_invalid_input(UNUSED void** state) {
 }
 
 void test_set_is_allowed(UNUSED void** state) {
-    amxc_var_t* access_rights = data_from_json("set_rules_merged.json");
+    amxc_var_t* access_rights = data_from_json("set_rules_merged.json", NULL);
     const char* root_path = "DHCPv4";
     const char* obj_path = "DHCPv4.Server.";
     const char* param = "Enable";
@@ -212,7 +212,7 @@ void test_set_is_allowed(UNUSED void** state) {
 }
 
 void test_set_is_not_allowed(UNUSED void** state) {
-    amxc_var_t* access_rights = data_from_json("set_rules_merged.json");
+    amxc_var_t* access_rights = data_from_json("set_rules_merged.json", NULL);
     const char* root_path = "DHCPv4";
     const char* obj_path = "DHCPv4.Server.Pool.1.Client.1.";
     const char* param = "Enable";
@@ -227,7 +227,7 @@ void test_set_is_not_allowed(UNUSED void** state) {
 }
 
 void test_set_is_not_allowed_when_instance_is_missing(UNUSED void** state) {
-    amxc_var_t* access_rights = data_from_json("set_rules_merged.json");
+    amxc_var_t* access_rights = data_from_json("set_rules_merged.json", NULL);
     const char* root_path = "DHCPv4";
     const char* obj_path = "DHCPv4.Server.Pool.2.";
     const char* param = "Enable";
@@ -242,7 +242,7 @@ void test_set_is_not_allowed_when_instance_is_missing(UNUSED void** state) {
 }
 
 void test_set_is_allowed_from_parent_permissions(UNUSED void** state) {
-    amxc_var_t* access_rights = data_from_json("set_rules_merged.json");
+    amxc_var_t* access_rights = data_from_json("set_rules_merged.json", NULL);
     const char* root_path = "DHCPv4";
     const char* obj_path = "DHCPv4.Client.1.";
     const char* param = "Enable";

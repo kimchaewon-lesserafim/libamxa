@@ -87,7 +87,7 @@ void test_amxa_merge_rules_invalid(UNUSED void** state) {
 void test_amxa_merge_non_existing_file(UNUSED void** state) {
     amxc_var_t* data = NULL;
 
-    data = data_from_json("../examples/01_non_existing.json");
+    data = data_from_json("../examples/01_non_existing.json", NULL);
 
     assert_null(data);
 }
@@ -95,12 +95,12 @@ void test_amxa_merge_non_existing_file(UNUSED void** state) {
 void test_invalid_rule(UNUSED void** state) {
     amxc_var_t* data = NULL;
 
-    data = data_from_json("./invalid/tr181-mqtt.json");
+    data = data_from_json("./invalid/tr181-mqtt.json", NULL);
     assert_int_not_equal(amxa_merge_rules(data, "../invalid/merged.json"), 0);
 
     amxc_var_delete(&data);
 
-    data = data_from_json("./invalid/dhcpv4.json");
+    data = data_from_json("./invalid/dhcpv4.json", NULL);
     assert_int_not_equal(amxa_merge_rules(data, "../invalid/merged.json"), 0);
 
     amxc_var_delete(&data);
@@ -110,14 +110,14 @@ void test_single_rule(UNUSED void** state) {
     amxc_var_t* data = NULL;
     uint32_t permissions = 0;
 
-    data = data_from_json("../examples/01_single_rule.json");
+    data = data_from_json("../examples/01_single_rule.json", NULL);
 
     assert_int_equal(amxa_merge_rules(data, "../examples/01_merged.json"), 0);
 
     amxc_var_delete(&data);
 
     // Read merged file and verify outputs
-    data = data_from_json("../examples/01_merged.json");
+    data = data_from_json("../examples/01_merged.json", NULL);
 
     permissions = GETP_UINT32(data, "DHCPv4.\%ACL");
     assert_int_equal(permissions, AMXA_PERMIT_ALL);
@@ -125,18 +125,84 @@ void test_single_rule(UNUSED void** state) {
     amxc_var_delete(&data);
 }
 
+void test_single_rule_prefix(UNUSED void** state) {
+    amxc_var_t* data = NULL;
+    uint32_t permissions = 0;
+    amxc_var_t cfg;
+    amxc_var_init(&cfg);
+    amxc_var_set_type(&cfg, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &cfg, "global_prefix_", "X_TEST-COM_");
+
+    data = data_from_json("../examples/12_single_rule_prefix.json", &cfg);
+    amxc_var_dump(data, STDOUT_FILENO);
+
+    assert_int_equal(amxa_merge_rules(data, "../examples/12_merged.json"), 0);
+
+    amxc_var_delete(&data);
+
+    // Read merged file and verify outputs
+    data = data_from_json("../examples/12_merged.json", &cfg);
+
+    permissions = GETP_UINT32(data, "X_TEST-COM_WANManager.\%ACL");
+    assert_int_equal(permissions, AMXA_PERMIT_ALL);
+
+    amxc_var_clean(&cfg);
+    amxc_var_delete(&data);
+}
+
+void test_single_rule_prefix_no_vars(UNUSED void** state) {
+    amxc_var_t* data = NULL;
+    uint32_t permissions = 0;
+    amxc_var_t cfg;
+    amxc_var_init(&cfg);
+
+    data = data_from_json("../examples/12_single_rule_prefix.json", NULL);
+    amxc_var_dump(data, STDOUT_FILENO);
+    assert_int_equal(amxa_merge_rules(data, "../examples/12_merged.json"), 0);
+    amxc_var_delete(&data);
+    // Read merged file and verify outputs
+    data = data_from_json("../examples/12_merged.json", NULL);
+    permissions = GETP_UINT32(data, "${global_prefix_}WANManager.\%ACL");
+    assert_int_equal(permissions, AMXA_PERMIT_ALL);
+    amxc_var_delete(&data);
+
+    data = data_from_json("../examples/12_single_rule_prefix.json", &cfg);
+    amxc_var_dump(data, STDOUT_FILENO);
+    assert_int_equal(amxa_merge_rules(data, "../examples/12_merged.json"), 0);
+    amxc_var_delete(&data);
+    // Read merged file and verify outputs
+    data = data_from_json("../examples/12_merged.json", NULL);
+    permissions = GETP_UINT32(data, "${global_prefix_}WANManager.\%ACL");
+    assert_int_equal(permissions, AMXA_PERMIT_ALL);
+    amxc_var_delete(&data);
+
+    amxc_var_set_type(&cfg, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &cfg, "some_prefix_", "X_TEST-COM_");
+    data = data_from_json("../examples/12_single_rule_prefix.json", &cfg);
+    amxc_var_dump(data, STDOUT_FILENO);
+    assert_int_equal(amxa_merge_rules(data, "../examples/12_merged.json"), 0);
+    amxc_var_delete(&data);
+    // Read merged file and verify outputs
+    data = data_from_json("../examples/12_merged.json", NULL);
+    permissions = GETP_UINT32(data, "WANManager.\%ACL");
+    assert_int_equal(permissions, AMXA_PERMIT_ALL);
+    amxc_var_delete(&data);
+
+    amxc_var_clean(&cfg);
+}
+
 void test_deep_param_no_permissions(UNUSED void** state) {
     amxc_var_t* data = NULL;
     uint32_t permissions = 0;
 
-    data = data_from_json("../examples/02_deep_param_no_permissions.json");
+    data = data_from_json("../examples/02_deep_param_no_permissions.json", NULL);
 
     assert_int_equal(amxa_merge_rules(data, "../examples/02_merged.json"), 0);
 
     amxc_var_delete(&data);
 
     // Read merged file and verify outputs
-    data = data_from_json("../examples/02_merged.json");
+    data = data_from_json("../examples/02_merged.json", NULL);
 
     permissions = GETP_UINT32(data, "DHCPv4.\%ACL");
     assert_int_equal(permissions, AMXA_PERMIT_ALL);
@@ -151,14 +217,14 @@ void test_low_param_no_permissions(UNUSED void** state) {
     amxc_var_t* data = NULL;
     uint32_t permissions = 0;
 
-    data = data_from_json("../examples/03_low_param_no_permissions.json");
+    data = data_from_json("../examples/03_low_param_no_permissions.json", NULL);
 
     assert_int_equal(amxa_merge_rules(data, "../examples/03_merged.json"), 0);
 
     amxc_var_delete(&data);
 
     // Read merged file and verify outputs
-    data = data_from_json("../examples/03_merged.json");
+    data = data_from_json("../examples/03_merged.json", NULL);
 
     permissions = GETP_UINT32(data, "DHCPv4.\%ACL");
     assert_int_equal(permissions, AMXA_PERMIT_ALL);
@@ -173,14 +239,14 @@ void test_no_cmd_event_permissions(UNUSED void** state) {
     amxc_var_t* data = NULL;
     uint32_t permissions = 0;
 
-    data = data_from_json("../examples/04_no_cmd_event_permissions.json");
+    data = data_from_json("../examples/04_no_cmd_event_permissions.json", NULL);
 
     assert_int_equal(amxa_merge_rules(data, "../examples/04_merged.json"), 0);
 
     amxc_var_delete(&data);
 
     // Read merged file and verify outputs
-    data = data_from_json("../examples/04_merged.json");
+    data = data_from_json("../examples/04_merged.json", NULL);
 
     permissions = GETP_UINT32(data, "DHCPv4.\%ACL");
     assert_int_equal(permissions, AMXA_PERMIT_ALL);
@@ -195,14 +261,14 @@ void test_fewer_permissions_per_level(UNUSED void** state) {
     amxc_var_t* data = NULL;
     uint32_t permissions = 0;
 
-    data = data_from_json("../examples/05_fewer_permissions_per_level.json");
+    data = data_from_json("../examples/05_fewer_permissions_per_level.json", NULL);
 
     assert_int_equal(amxa_merge_rules(data, "../examples/05_merged.json"), 0);
 
     amxc_var_delete(&data);
 
     // Read merged file and verify outputs
-    data = data_from_json("../examples/05_merged.json");
+    data = data_from_json("../examples/05_merged.json", NULL);
 
     permissions = GETP_UINT32(data, "DHCPv4.\%ACL");
     assert_int_equal(permissions, AMXA_PERMIT_ALL);
@@ -226,14 +292,14 @@ void test_different_permissions_per_instance(UNUSED void** state) {
     amxc_var_t* data = NULL;
     uint32_t permissions = 0;
 
-    data = data_from_json("../examples/06_different_permissions_per_instance.json");
+    data = data_from_json("../examples/06_different_permissions_per_instance.json", NULL);
 
     assert_int_equal(amxa_merge_rules(data, "../examples/06_merged.json"), 0);
 
     amxc_var_delete(&data);
 
     // Read merged file and verify outputs
-    data = data_from_json("../examples/06_merged.json");
+    data = data_from_json("../examples/06_merged.json", NULL);
 
     permissions = GETP_UINT32(data, "DHCPv4.\%ACL");
     assert_int_equal(permissions, AMXA_PERMIT_ALL);
@@ -254,14 +320,14 @@ void test_multiple_subtrees(UNUSED void** state) {
     amxc_var_t* data = NULL;
     uint32_t permissions = 0;
 
-    data = data_from_json("../examples/07_multiple_subtrees.json");
+    data = data_from_json("../examples/07_multiple_subtrees.json", NULL);
 
     assert_int_equal(amxa_merge_rules(data, "../examples/07_merged.json"), 0);
 
     amxc_var_delete(&data);
 
     // Read merged file and verify outputs
-    data = data_from_json("../examples/07_merged.json");
+    data = data_from_json("../examples/07_merged.json", NULL);
 
     permissions = GETP_UINT32(data, "DHCPv4.Client.*.\%ACL");
     assert_int_equal(permissions, AMXA_PERMIT_PARAM_ALL);
@@ -280,14 +346,14 @@ void test_high_order_beats_low_order(UNUSED void** state) {
     uint32_t permissions = 0;
     uint32_t order = 0;
 
-    data = data_from_json("../examples/08_high_order_beats_low_order.json");
+    data = data_from_json("../examples/08_high_order_beats_low_order.json", NULL);
 
     assert_int_equal(amxa_merge_rules(data, "../examples/08_merged.json"), 0);
 
     amxc_var_delete(&data);
 
     // Read merged file and verify outputs
-    data = data_from_json("../examples/08_merged.json");
+    data = data_from_json("../examples/08_merged.json", NULL);
 
     permissions = GETP_UINT32(data, "DHCPv4.\%ACL");
     assert_int_equal(permissions, AMXA_PERMIT_PARAM_ALL);
@@ -305,14 +371,14 @@ void test_complex_search_paths(UNUSED void** state) {
     amxc_var_t* data = NULL;
     uint32_t permissions = 0;
 
-    data = data_from_json("../examples/09_complex_search_paths.json");
+    data = data_from_json("../examples/09_complex_search_paths.json", NULL);
 
     assert_int_equal(amxa_merge_rules(data, "../examples/09_merged.json"), 0);
 
     amxc_var_delete(&data);
 
     // Read merged file and verify outputs
-    data = data_from_json("../examples/09_merged.json");
+    data = data_from_json("../examples/09_merged.json", NULL);
 
     permissions = GETP_UINT32(data, "DHCPv4.Client.*.\%ACL");
     assert_int_equal(permissions, AMXA_PERMIT_PARAM_ALL);
@@ -330,14 +396,14 @@ void test_merge_get_supported(UNUSED void** state) {
     amxc_var_t* data = NULL;
     uint32_t permissions = 0;
 
-    data = data_from_json("../examples/10_get_supported.json");
+    data = data_from_json("../examples/10_get_supported.json", NULL);
 
     assert_int_equal(amxa_merge_rules(data, "../examples/10_merged.json"), 0);
 
     amxc_var_delete(&data);
 
     // Read merged file and verify outputs
-    data = data_from_json("../examples/10_merged.json");
+    data = data_from_json("../examples/10_merged.json", NULL);
 
     permissions = GETP_UINT32(data, "DHCPv4.\%ACL");
     assert_int_equal(permissions, AMXA_PERMIT_ALL);
@@ -358,14 +424,14 @@ void test_get_instances_rules(UNUSED void** state) {
     amxc_var_t* data = NULL;
     uint32_t permissions = 0;
 
-    data = data_from_json("../examples/11_get_instances_rules.json");
+    data = data_from_json("../examples/11_get_instances_rules.json", NULL);
 
     assert_int_equal(amxa_merge_rules(data, "../examples/11_merged.json"), 0);
 
     amxc_var_delete(&data);
 
     // Read merged file and verify outputs
-    data = data_from_json("../examples/11_merged.json");
+    data = data_from_json("../examples/11_merged.json", NULL);
 
     permissions = GETP_UINT32(data, "DHCPv4.Client.\%ACL");
     assert_int_equal(permissions, AMXA_PERMIT_INST_ALL);
@@ -410,7 +476,7 @@ void test_override_rule(UNUSED void** state) {
     amxc_var_add_key(uint32_t, dhcpv4, "Order", 1000);
     amxc_var_add_key(cstring_t, dhcpv4, "Param", "rwxn");
 
-    data = data_from_json("../examples/01_single_rule.json");
+    data = data_from_json("../examples/01_single_rule.json", NULL);
 
     assert_int_equal(amxa_combine_rules(data, &new_rule), 0);
     amxc_var_dump(data, STDOUT_FILENO);
@@ -436,7 +502,7 @@ void test_extend_rules(UNUSED void** state) {
     amxc_var_add_key(cstring_t, dhcpv4, "Param", "rwxn");
     amxc_var_add_key(cstring_t, dhcpv4, "Obj", "rwxn");
 
-    data = data_from_json("../examples/01_single_rule.json");
+    data = data_from_json("../examples/01_single_rule.json", NULL);
 
     assert_int_equal(amxa_combine_rules(data, &new_rule), 0);
     amxc_var_dump(data, STDOUT_FILENO);
@@ -467,7 +533,7 @@ void test_lower_order_rule_is_ignored(UNUSED void** state) {
     amxc_var_add_key(uint32_t, dhcpv4, "Order", 0);
     amxc_var_add_key(cstring_t, dhcpv4, "Param", "rwxn");
 
-    data = data_from_json("../examples/01_single_rule.json");
+    data = data_from_json("../examples/01_single_rule.json", NULL);
 
     assert_int_equal(amxa_combine_rules(data, &new_rule), 0);
     amxc_var_dump(data, STDOUT_FILENO);
@@ -492,8 +558,8 @@ void test_combine_roles_invalid(UNUSED void** state) {
 }
 
 void test_combine_roles_1_2(UNUSED void** state) {
-    amxc_var_t* role1 = data_from_json("../examples/01_merged.json");
-    amxc_var_t* role2 = data_from_json("../examples/02_merged.json");
+    amxc_var_t* role1 = data_from_json("../examples/01_merged.json", NULL);
+    amxc_var_t* role2 = data_from_json("../examples/02_merged.json", NULL);
 
     assert_int_equal(amxa_combine_roles(role1, role2, NULL), 0);
     amxc_var_dump(role1, STDOUT_FILENO);
@@ -503,8 +569,8 @@ void test_combine_roles_1_2(UNUSED void** state) {
 }
 
 void test_combine_roles_2_3(UNUSED void** state) {
-    amxc_var_t* role1 = data_from_json("../examples/02_merged.json");
-    amxc_var_t* role2 = data_from_json("../examples/03_merged.json");
+    amxc_var_t* role1 = data_from_json("../examples/02_merged.json", NULL);
+    amxc_var_t* role2 = data_from_json("../examples/03_merged.json", NULL);
 
     assert_int_equal(amxa_combine_roles(role1, role2, NULL), 0);
     amxc_var_dump(role1, STDOUT_FILENO);
@@ -514,19 +580,28 @@ void test_combine_roles_2_3(UNUSED void** state) {
 }
 
 void test_combine_roles_4_6(UNUSED void** state) {
-    amxc_var_t* role1 = data_from_json("../examples/04_merged.json");
-    amxc_var_t* role2 = data_from_json("../examples/06_merged.json");
+    amxc_var_t* role1 = data_from_json("../examples/04_merged.json", NULL);
+    amxc_var_t* role2 = data_from_json("../examples/06_merged.json", NULL);
+    amxc_var_t* combined = NULL;
+    int32_t result = 0;
 
-    assert_int_equal(amxa_combine_roles(role1, role2, NULL), 0);
+    assert_int_equal(amxa_combine_roles(role1, role2, "../examples/combined.json"), 0);
     amxc_var_dump(role1, STDOUT_FILENO);
+
+    combined = data_from_json("../examples/combined.json", NULL);
+    amxc_var_dump(combined, STDOUT_FILENO);
+    assert_non_null(GETP_ARG(combined, "DHCPv4.Client.2"));
+    assert_int_equal(amxc_var_compare(role1, combined, &result), 0);
+    assert_int_equal(result, 0);
 
     amxc_var_delete(&role1);
     amxc_var_delete(&role2);
+    amxc_var_delete(&combined);
 }
 
 void test_combine_roles_5_7(UNUSED void** state) {
-    amxc_var_t* role1 = data_from_json("../examples/05_merged.json");
-    amxc_var_t* role2 = data_from_json("../examples/07_merged.json");
+    amxc_var_t* role1 = data_from_json("../examples/05_merged.json", NULL);
+    amxc_var_t* role2 = data_from_json("../examples/07_merged.json", NULL);
 
     assert_int_equal(amxa_combine_roles(role1, role2, NULL), 0);
     amxc_var_dump(role1, STDOUT_FILENO);
@@ -537,13 +612,13 @@ void test_combine_roles_5_7(UNUSED void** state) {
 
 void test_combine_roles_1_to_7(UNUSED void** state) {
     uint32_t permissions = 0;
-    amxc_var_t* role1 = data_from_json("../examples/01_merged.json");
-    amxc_var_t* role2 = data_from_json("../examples/02_merged.json");
-    amxc_var_t* role3 = data_from_json("../examples/03_merged.json");
-    amxc_var_t* role4 = data_from_json("../examples/04_merged.json");
-    amxc_var_t* role5 = data_from_json("../examples/05_merged.json");
-    amxc_var_t* role6 = data_from_json("../examples/06_merged.json");
-    amxc_var_t* role7 = data_from_json("../examples/07_merged.json");
+    amxc_var_t* role1 = data_from_json("../examples/01_merged.json", NULL);
+    amxc_var_t* role2 = data_from_json("../examples/02_merged.json", NULL);
+    amxc_var_t* role3 = data_from_json("../examples/03_merged.json", NULL);
+    amxc_var_t* role4 = data_from_json("../examples/04_merged.json", NULL);
+    amxc_var_t* role5 = data_from_json("../examples/05_merged.json", NULL);
+    amxc_var_t* role6 = data_from_json("../examples/06_merged.json", NULL);
+    amxc_var_t* role7 = data_from_json("../examples/07_merged.json", NULL);
 
     assert_int_equal(amxa_combine_roles(role1, role2, NULL), 0);
     assert_int_equal(amxa_combine_roles(role1, role3, NULL), 0);
@@ -612,7 +687,7 @@ void test_load_rules_from_dir(UNUSED void** state) {
     assert_non_null(data);
 
     assert_int_equal(amxa_merge_rules(data, outputfile), 0);
-    result = data_from_json(outputfile);
+    result = data_from_json(outputfile, NULL);
     amxc_var_dump(result, STDOUT_FILENO);
 
     assert_int_equal(GETP_UINT32(result, "DHCPv4.\%ACL"), AMXA_PERMIT_ALL);

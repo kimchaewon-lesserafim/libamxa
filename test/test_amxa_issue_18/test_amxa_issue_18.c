@@ -111,19 +111,19 @@ int test_amxa_issue_18_setup(UNUSED void** state) {
     amxo_connection_add(&parser, 101, connection_read, "dummy:/tmp/dummy.sock", AMXO_BUS, bus_ctx);
     amxb_register(bus_ctx, &dm);
 
-    data = data_from_json("agent007.json");
+    data = data_from_json("agent007.json", NULL);
     assert_int_equal(amxa_merge_rules(data, "set_rules_merged_agent007.json"), 0);
     amxc_var_delete(&data);
 
-    data = data_from_json("guest.json");
+    data = data_from_json("guest.json", NULL);
     assert_int_equal(amxa_merge_rules(data, "set_rules_merged_guest.json"), 0);
     amxc_var_delete(&data);
 
-    data = data_from_json("admin.json");
+    data = data_from_json("admin.json", NULL);
     assert_int_equal(amxa_merge_rules(data, "set_rules_merged_admin.json"), 0);
     amxc_var_delete(&data);
 
-    data = data_from_json("device.json");
+    data = data_from_json("device.json", NULL);
     assert_int_equal(amxa_merge_rules(data, "device_merged.json"), 0);
     amxc_var_delete(&data);
 
@@ -146,7 +146,7 @@ void test_resolve_multi_instance_agent007(UNUSED void** state) {
     amxc_var_t* acls = NULL;
     const char* path = "Greeter.History.";
 
-    acls = data_from_json("set_rules_merged_agent007.json");
+    acls = data_from_json("set_rules_merged_agent007.json", NULL);
     assert_non_null(acls);
 
     assert_int_equal(amxa_resolve_search_paths(bus_ctx, acls, path), 0);
@@ -163,7 +163,7 @@ void test_resolve_multi_instance_guest(UNUSED void** state) {
     amxc_var_t* acls = NULL;
     const char* path = "Greeter.History.";
 
-    acls = data_from_json("set_rules_merged_guest.json");
+    acls = data_from_json("set_rules_merged_guest.json", NULL);
     assert_non_null(acls);
 
     assert_int_equal(amxa_resolve_search_paths(bus_ctx, acls, path), 0);
@@ -181,7 +181,7 @@ void test_resolve_multi_instance_admin(UNUSED void** state) {
     amxc_var_t* acls = NULL;
     const char* path = "Greeter.History.";
 
-    acls = data_from_json("set_rules_merged_admin.json");
+    acls = data_from_json("set_rules_merged_admin.json", NULL);
     assert_non_null(acls);
 
     assert_int_equal(amxa_resolve_search_paths(bus_ctx, acls, path), 0);
@@ -200,7 +200,7 @@ void test_resolve_instance_agent007(UNUSED void** state) {
     amxc_var_t* acls = NULL;
     const char* path = "Greeter.History.1.";
 
-    acls = data_from_json("set_rules_merged_agent007.json");
+    acls = data_from_json("set_rules_merged_agent007.json", NULL);
     assert_non_null(acls);
 
     assert_int_equal(amxa_resolve_search_paths(bus_ctx, acls, path), 0);
@@ -217,7 +217,7 @@ void test_resolve_instance_guest(UNUSED void** state) {
     amxc_var_t* acls = NULL;
     const char* path = "Greeter.History.1.";
 
-    acls = data_from_json("set_rules_merged_guest.json");
+    acls = data_from_json("set_rules_merged_guest.json", NULL);
     assert_non_null(acls);
 
     assert_int_equal(amxa_resolve_search_paths(bus_ctx, acls, path), 0);
@@ -235,7 +235,7 @@ void test_resolve_instance_admin(UNUSED void** state) {
     amxc_var_t* acls = NULL;
     const char* path = "Greeter.History.1.";
 
-    acls = data_from_json("set_rules_merged_admin.json");
+    acls = data_from_json("set_rules_merged_admin.json", NULL);
     assert_non_null(acls);
 
     assert_int_equal(amxa_resolve_search_paths(bus_ctx, acls, path), 0);
@@ -254,7 +254,7 @@ void test_resolve_root_agent007(UNUSED void** state) {
     amxc_var_t* acls = NULL;
     const char* path = "Greeter.";
 
-    acls = data_from_json("set_rules_merged_agent007.json");
+    acls = data_from_json("set_rules_merged_agent007.json", NULL);
     assert_non_null(acls);
 
     assert_int_equal(amxa_resolve_search_paths(bus_ctx, acls, path), 0);
@@ -271,7 +271,7 @@ void test_resolve_root_guest(UNUSED void** state) {
     amxc_var_t* acls = NULL;
     const char* path = "Greeter.";
 
-    acls = data_from_json("set_rules_merged_guest.json");
+    acls = data_from_json("set_rules_merged_guest.json", NULL);
     assert_non_null(acls);
 
     assert_int_equal(amxa_resolve_search_paths(bus_ctx, acls, path), 0);
@@ -289,7 +289,7 @@ void test_resolve_root_admin(UNUSED void** state) {
     amxc_var_t* acls = NULL;
     const char* path = "Greeter.";
 
-    acls = data_from_json("set_rules_merged_admin.json");
+    acls = data_from_json("set_rules_merged_admin.json", NULL);
     assert_non_null(acls);
 
     assert_int_equal(amxa_resolve_search_paths(bus_ctx, acls, path), 0);
@@ -308,7 +308,7 @@ void test_resolve_path_noacls(UNUSED void** state) {
     amxc_var_t* acls = NULL;
     const char* path = "Object.With.NoAcls.";
 
-    acls = data_from_json("set_rules_merged_agent007.json");
+    acls = data_from_json("set_rules_merged_agent007.json", NULL);
     assert_non_null(acls);
 
     assert_int_equal(amxa_resolve_search_paths(bus_ctx, acls, path), 0);
@@ -332,7 +332,7 @@ void test_filter_multi_instance(UNUSED void** state) {
 
     amxc_llist_init(&filters);
 
-    acls = data_from_json("set_rules_merged_agent007.json");
+    acls = data_from_json("set_rules_merged_agent007.json", NULL);
     assert_non_null(acls);
 
     assert_int_equal(amxa_resolve_search_paths(bus_ctx, acls, path), 0);
@@ -350,7 +350,7 @@ void test_filter_instance(UNUSED void** state) {
 
     amxc_llist_init(&filters);
 
-    acls = data_from_json("set_rules_merged_agent007.json");
+    acls = data_from_json("set_rules_merged_agent007.json", NULL);
     assert_non_null(acls);
 
     assert_int_equal(amxa_resolve_search_paths(bus_ctx, acls, path), 0);
@@ -373,7 +373,7 @@ void test_filter_path_noacls(UNUSED void** state) {
 
     amxc_llist_init(&filters);
 
-    acls = data_from_json("set_rules_merged_agent007.json");
+    acls = data_from_json("set_rules_merged_agent007.json", NULL);
     assert_non_null(acls);
 
     assert_int_equal(amxa_resolve_search_paths(bus_ctx, acls, path), 0);
@@ -393,7 +393,7 @@ void test_resolve_device_path_skipped(UNUSED void** state) {
     const char* path = "Device.Firewall.";
     const amxc_htable_t* acl_table = NULL;
 
-    acls = data_from_json("device_merged.json");
+    acls = data_from_json("device_merged.json", NULL);
     assert_non_null(acls);
     amxc_var_dump(acls, STDOUT_FILENO);
 
@@ -412,7 +412,7 @@ void test_resolve_device_path_not_skipped(UNUSED void** state) {
     const char* path = "Device.";
     const amxc_htable_t* acl_table = NULL;
 
-    acls = data_from_json("device_merged.json");
+    acls = data_from_json("device_merged.json", NULL);
     assert_non_null(acls);
     amxc_var_dump(acls, STDOUT_FILENO);
 

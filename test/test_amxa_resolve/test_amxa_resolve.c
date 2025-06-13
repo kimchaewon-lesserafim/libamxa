@@ -165,7 +165,7 @@ void test_resolve_search_paths_2(UNUSED void** state) {
     uint32_t permissions = 0;
     uint32_t order = 0;
 
-    acls = data_from_json("../examples/02_merged.json");
+    acls = data_from_json("../examples/02_merged.json", NULL);
     assert_non_null(acls);
 
     assert_int_equal(amxa_resolve_search_paths(bus_ctx, acls, root_path), 0);
@@ -193,7 +193,7 @@ void test_resolve_search_paths_9(UNUSED void** state) {
     uint32_t permissions = 0;
     uint32_t order = 0;
 
-    acls = data_from_json("../examples/09_merged.json");
+    acls = data_from_json("../examples/09_merged.json", NULL);
     assert_non_null(acls);
 
     assert_int_equal(amxa_resolve_search_paths(bus_ctx, acls, root_path), 0);
@@ -227,7 +227,7 @@ void test_resolve_search_paths_5(UNUSED void** state) {
     uint32_t permissions = 0;
     uint32_t order = 0;
 
-    acls = data_from_json("../examples/05_merged.json");
+    acls = data_from_json("../examples/05_merged.json", NULL);
     assert_non_null(acls);
 
     assert_int_equal(amxa_resolve_search_paths(bus_ctx, acls, root_path), 0);
@@ -281,7 +281,7 @@ void test_search_path_override_some(UNUSED void** state) {
     amxc_var_t* client = NULL;
     amxc_var_t* new_rule = NULL;
 
-    acls = data_from_json("../examples/06_merged.json");
+    acls = data_from_json("../examples/06_merged.json", NULL);
     assert_non_null(acls);
 
     client = GETP_ARG(acls, "DHCPv4.Client");

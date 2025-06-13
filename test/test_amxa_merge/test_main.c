@@ -65,6 +65,8 @@ int main(void) {
         cmocka_unit_test(test_amxa_merge_non_existing_file),
         cmocka_unit_test(test_invalid_rule),
         cmocka_unit_test(test_single_rule),
+        cmocka_unit_test(test_single_rule_prefix),
+        cmocka_unit_test(test_single_rule_prefix_no_vars),
         cmocka_unit_test(test_deep_param_no_permissions),
         cmocka_unit_test(test_low_param_no_permissions),
         cmocka_unit_test(test_no_cmd_event_permissions),

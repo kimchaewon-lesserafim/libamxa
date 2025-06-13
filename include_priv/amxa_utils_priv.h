@@ -60,7 +60,7 @@ extern "C"
 #endif
 
 #include <stdint.h>
-
+#include <amxc/amxc_macros.h>
 #include <amxc/amxc.h>
 
 #ifndef when_null_do
@@ -74,17 +74,20 @@ extern "C"
 /**
    Add a bitmask under the %ACL tag to the current branch, or update the existing bitmask
  */
+PRIVATE
 void branch_add_bitmask(amxc_var_t* current_branch, uint32_t bitmask);
 
 /**
    If path contains dot, return path without dot. Else return copy of original path. Either way,
    The memory for the returned path must be freed
  */
+PRIVATE
 char* path_remove_dot(const char* path);
 
 /**
    Check if the current char is a round brace '(' or ')'
  */
+PRIVATE
 int amxa_utils_is_brace(int c);
 
 #ifdef __cplusplus
