@@ -157,10 +157,10 @@ int amxa_get_filtered(amxb_bus_ctx_t* bus_ctx,
     } else {
         allowed = amxa_get_search_path(bus_ctx, &path, acls, &filters);
     }
-    when_false_status(allowed, exit, rv = -1);
+    when_false_status(allowed, exit, rv = amxd_status_permission_denied);
 
     rv = amxb_get_filtered(bus_ctx, object, filter, depth, ret, timeout);
-    when_failed_status(rv, exit, rv = -1);
+    when_failed(rv, exit);
 
     amxa_filter_get_resp(ret, &filters);
 
