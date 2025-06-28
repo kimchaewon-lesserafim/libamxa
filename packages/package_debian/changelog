@@ -1,3 +1,9 @@
+libamxa (0.13.1) unstable; urgency=medium
+
+  * amx-cli: amx-cli: Non root user has full data model access (no ACL checking)
+
+ -- SAH bot <sahbot@softathome.com>  Sat, 28 Jun 2025 08:10:57 +0000
+
 libamxa (0.13.0) unstable; urgency=medium
 
   * [JSON Files] Removal of Hardcoded Prefix in ACL

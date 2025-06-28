@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.13.1 - 2025-06-28(08:10:56 +0000)
+
+### Other
+
+- amx-cli: amx-cli: Non root user has full data model access (no ACL checking)
+
 ## Release v0.13.0 - 2025-04-15(17:45:13 +0000)
 
 ### Other
