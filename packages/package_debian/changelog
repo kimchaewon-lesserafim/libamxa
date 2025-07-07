@@ -1,3 +1,9 @@
+libamxa (0.13.2) unstable; urgency=medium
+
+  * Device.NAT.PortMapping.[Interface=='Device.Logical.Interface.1']. return 'Permission Denied' when empty for user "admin"
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 07 Jul 2025 10:40:17 +0000
+
 libamxa (0.13.1) unstable; urgency=medium
 
   * amx-cli: amx-cli: Non root user has full data model access (no ACL checking)

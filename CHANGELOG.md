@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.13.2 - 2025-07-07(10:40:16 +0000)
+
+### Other
+
+- Device.NAT.PortMapping.[Interface=='Device.Logical.Interface.1']. return 'Permission Denied' when empty for user "admin"
+
 ## Release v0.13.1 - 2025-06-28(08:10:56 +0000)
 
 ### Other
