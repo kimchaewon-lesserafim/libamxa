@@ -106,13 +106,24 @@ static bool amxa_get_search_path(amxb_bus_ctx_t* bus_ctx,
     amxc_var_init(&resolved_paths);
     rv = amxb_resolve(bus_ctx, path, &resolved_paths);
     when_failed(rv, exit);
-    amxc_var_for_each(resolved_path, &resolved_paths) {
-        if(prepare_amxa_get(bus_ctx, acls, NULL, amxc_var_constcast(cstring_t, resolved_path))) {
-            has_one_path_allowed = true;
-        } else {
-            amxc_llist_add_string(filters, amxc_var_constcast(cstring_t, resolved_path));
+    if(!amxc_llist_is_empty(amxc_var_constcast(amxc_llist_t, &resolved_paths))) {
+        // matching paths found, check if at least one can be read
+        amxc_var_for_each(resolved_path, &resolved_paths) {
+            if(prepare_amxa_get(bus_ctx, acls, NULL, amxc_var_constcast(cstring_t, resolved_path))) {
+                // found one that is allowed
+                has_one_path_allowed = true;
+                // do not break the loop, all not allowed paths must be added to the filters
+            } else {
+                // not allowed path, add to the filters list
+                amxc_llist_add_string(filters, amxc_var_constcast(cstring_t, resolved_path));
+            }
         }
+    } else {
+        // no matching objects found, return true
+        // the end result will be an empty set.
+        has_one_path_allowed = true;
     }
+
 exit:
     amxc_var_clean(&resolved_paths);
     return has_one_path_allowed;
@@ -157,10 +168,10 @@ int amxa_get_filtered(amxb_bus_ctx_t* bus_ctx,
     } else {
         allowed = amxa_get_search_path(bus_ctx, &path, acls, &filters);
     }
-    when_false_status(allowed, exit, rv = -1);
+    when_false_status(allowed, exit, rv = amxd_status_permission_denied);
 
     rv = amxb_get_filtered(bus_ctx, object, filter, depth, ret, timeout);
-    when_failed_status(rv, exit, rv = -1);
+    when_failed(rv, exit);
 
     amxa_filter_get_resp(ret, &filters);
 
